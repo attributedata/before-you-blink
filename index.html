@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Before you blink</title>
-<meta name="claude:search" content="A rapid-fire reaction game of ten tiny rounds, each over in a second or two: grab the toast, swat the mozzie, stop the bus, don't touch the button. Every tap is timed in milliseconds and the lowest total wins. Bright flat cartoon colours that change every round. After a run there is a public tally board, a result card to share, the research behind each round, and forms for feedback and for commissioning a game. Also: microgame, split-second game, reaction time test, one-button party game.">
+<meta name="claude:search" content="A rapid-fire reaction game of ten tiny rounds, each over in a second or two: grab the toast, swat the mozzie, stop the bus, don't touch the button. Every tap is timed in milliseconds and the lowest total wins. Bright flat cartoon colours that change every round. After a run there is a public tally board, a result card to share, the research behind each round, an optional study comparing reaction time by age, work and exercise, and forms for feedback and for commissioning a game. Also: microgame, split-second game, reaction time test, one-button party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Ten tiny games in about 20 seconds. Lowest time wins.">
 <meta property="og:title" content="Before you blink">
@@ -174,6 +174,31 @@ fieldset{border:0;margin:0;padding:0}
     <p style="margin-top:20px"><button class="again2">Now try again</button></p>
   </section>
 
+  <style>
+  #study{background:#b7a5f5}
+  #found{display:grid;gap:10px;margin:20px 0 12px;padding:0;list-style:none}
+  #found li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-weight:800}
+  #found b{grid-column:1/-1;height:18px;border-radius:6px;background:var(--ink)}
+  #found .you b{background:#ff6a3d}
+  #study .off{background:none;color:var(--ink);text-decoration:underline;min-height:44px;padding:8px 0;font-size:15px}
+  </style>
+  <section id="study">
+    <h2>Are you quick for your age?</h2>
+    <p id="sIntro">Three taps and your run joins our small study on reaction time. We want to see whether age, work or exercise makes a difference. It's optional, and for players 18 and over.</p>
+    <form id="sForm">
+      <fieldset><legend>Your age</legend><div class="chips" id="sAge"></div></fieldset>
+      <fieldset><legend>Your days are mostly</legend><div class="chips" id="sWork"></div></fieldset>
+      <fieldset><legend>In a usual week, how long are you active enough to breathe harder?</legend><div class="chips" id="sActive"></div></fieldset>
+      <p class="small">Skip any you'd rather not answer.</p>
+      <label class="ok" for="sOk"><input id="sOk" type="checkbox" required><span id="sText">I'm 18 or over. Attribute Data may use these answers and my game times, from this run and later ones in this browser, to study reaction time and share group results.</span></label>
+      <div><button>Add my run</button></div>
+    </form>
+    <ul id="found"></ul>
+    <p class="msg" id="sMsg" role="status"></p>
+    <p class="small">We don't store your name, email or location with your answers. We only share results for groups of ten or more.</p>
+    <button class="off" id="sOff" hidden>Remove my answers and runs</button>
+  </section>
+
   <section id="fb" style="background:#f7a8c8">
     <h2>What did you think?</h2>
     <form id="fForm">
@@ -209,7 +234,7 @@ fieldset{border:0;margin:0;padding:0}
     <a class="logo" href="https://www.attributedata.com/" target="_blank" rel="noopener" aria-label="Attribute Data website"><svg viewBox="0 0 295 63" aria-hidden="true"><use href="#ad"/></svg></a>
     <p>Before you blink is made by <a href="https://www.attributedata.com/" target="_blank" rel="noopener">Attribute Data</a>, a data and AI consultancy in Singapore. Directed by us, built with AI. Follow us on <a href="https://www.linkedin.com/company/6426797" target="_blank" rel="noopener">LinkedIn</a>.</p>
     <p class="small">How scoring works: ten rounds, added up in milliseconds. A miss costs 1,000. Reacting in under 100 ms counts as a false start, <a href="https://pure.ul.ie/en/publications/sprint-start-regulation-in-athletics-a-critical-review/" target="_blank" rel="noopener">the same cut-off sprinters get</a>. A blink takes <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706" target="_blank" rel="noopener">roughly 100 to 400 ms</a>. Many screens only redraw every 16,667 microseconds, so nobody can honestly win by a single microsecond.</p>
-    <p class="small">What we keep: the name and time you add to the board, and whatever you send in the two forms. Your best time and board pass stay in this browser. The game has no analytics or ads.</p>
+    <p class="small">What we keep: the name and time you add to the board, whatever you send in the two forms, and, if you join the study, your three answers with your round times, attempt number, whether you tapped or clicked, screen speed and the date. The study is a game played on people's own phones, so treat its results as a clue and not proof. Your best time and random passes for the board and study stay in this browser. The game has no analytics or ads.</p>
   </section>
 </main>
 
@@ -272,7 +297,7 @@ const paint=c=>document.documentElement.style.setProperty('--bg',c);
 function begin(){
   try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
   const all=shuffle(Object.keys(G)),extra=pick(all.slice(0,6));
-  order=[...all,extra];i=-1;log=[];
+  order=[...all,extra];i=-1;log=[];gaps=[];
   $('dots').innerHTML=order.map(()=>'<i></i>').join('');show('game');next();
 }
 function next(){
@@ -281,7 +306,7 @@ function next(){
   $('word').textContent=g.w;$('sub').textContent='';s.innerHTML=g.draw(st);s.dataset.g=order[i];
   live=true;raf=requestAnimationFrame(tick);
 }
-function tick(now){if(!live)return;t0??=now;g.f(now-t0,st);if(live)raf=requestAnimationFrame(tick)}
+function tick(now){if(!live)return;if(t0==null)t0=now;else gaps.push(now-prev);prev=now;g.f(now-t0,st);if(live)raf=requestAnimationFrame(tick)}
 function settle(ms,big,small,ok){
   if(!live)return;live=false;cancelAnimationFrame(raf);log.push({k:order[i],ms,ok});
   $('dots').children[i].className='on';$('word').textContent=big;$('sub').textContent=small;
@@ -298,11 +323,11 @@ function finish(){
   $('total').textContent=fmt(sum);
   $('micro').textContent=`That's ${fmt(sum*1000)} microseconds.`+(rec?'':` Your best is ${fmt(best)} ms.`);
   $('rows').innerHTML=log.map(r=>`<li class="${r.ok?'':'bad'}"><span>${G[r.k].l}</span><span><b style="width:${r.ms/10}%"></b></span><span>${r.ok?fmt(r.ms)+' ms':'miss'}</span></li>`).join('');
-  end=sum;$('joinMsg').textContent='';$('shareMsg').textContent='';$('menu').hidden=true;facts();drawCard();paint('#ffc42e');show('end');refresh();
+  end=sum;$('joinMsg').textContent='';$('shareMsg').textContent='';$('menu').hidden=true;facts();drawCard();paint('#ffc42e');runs++;keep('byb-runs',runs);show('end');refresh();refreshStudy();
   $('again').disabled=$('show').disabled=true;
   setTimeout(()=>{$('again').disabled=$('show').disabled=false;$('again').focus({preventScroll:true})},450);
 }
-let end=0;
+let end=0,prev=0;
 function home(){
   live=false;clearTimeout(timer);cancelAnimationFrame(raf);paint('#ff6a3d');show('start');
   $('best').hidden=!best;$('best').textContent=`Your best: ${fmt(best)} ms`;
@@ -310,9 +335,9 @@ function home(){
 function readTarget(){const m=/^#beat-(\d{1,5})$/.exec(location.hash);target=m?+m[1]:0;$('target').hidden=!target;$('target').textContent=`Time to beat: ${fmt(target)} ms`}
 
 const tap=(ts,k)=>{if(live&&t0!=null)g.tap(Math.max(0,ts-t0),st,k)};
-$('game').addEventListener('pointerdown',e=>{e.preventDefault();if(e.isPrimary===false&&g?.n!==3)return;tap(e.timeStamp,e.target.closest?.('[data-k]')?.dataset.k)});
+$('game').addEventListener('pointerdown',e=>{e.preventDefault();if(e.isPrimary===false&&g?.n!==3)return;input=e.pointerType||'touch';tap(e.timeStamp,e.target.closest?.('[data-k]')?.dataset.k)});
 $('game').addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if($('game').hidden||e.repeat)return;
+addEventListener('keydown',e=>{if($('game').hidden||e.repeat)return;if(live)input='keyboard';
   if(e.key===' '||e.key==='Enter'){e.preventDefault();tap(e.timeStamp,'key')}
   else if(g.n===2&&/^Arrow(Left|Right)$/.test(e.key))tap(e.timeStamp,e.key==='ArrowLeft'?'0':'1');
   else if(g.n&&+e.key>=1&&+e.key<=g.n)tap(e.timeStamp,String(e.key-1))});
@@ -404,6 +429,28 @@ function facts(){
 
 /* The two forms */
 const busy=async(form,msg,fn)=>{const b=form.querySelector('button');b.disabled=true;$(msg).textContent='Sending…';try{await fn()}finally{b.disabled=false}};
+/* The optional reaction time study. It has its own random pass, separate from the board's. */
+let study=keep('byb-study'),runs=+keep('byb-runs')||(keep('byb-best')?1:0),input='touch',gaps=[];
+const chips=(id,a)=>{$(id).innerHTML=a.map(t=>`<label><input type="radio" name="${id}" value="${t}">${t}</label>`).join('')};
+chips('sAge',['18 to 24','25 to 34','35 to 44','45 to 54','55 to 64','65 and over']);
+chips('sWork',['Desk or computer','On my feet or with my hands','Driving or machinery','Caring, teaching or serving','Studying','Retired or not working']);
+chips('sActive',['Hardly at all','Under 1 hour','1 to 2.5 hours','Over 2.5 hours']);
+const hz=()=>{const g=[...gaps].sort((a,b)=>a-b),m=g[g.length>>1];return m?Math.min(400,Math.max(20,Math.round(1000/m))):null};
+const reaction=()=>{const a=log.filter(r=>r.ok&&['toast','mozzie','light'].includes(r.k)).map(r=>r.ms);return a.length?Math.round(a.reduce((x,y)=>x+y)/a.length):null};
+function drawStudy(d){
+  $('sForm').hidden=d.in;$('sIntro').hidden=d.in;$('sOff').hidden=!d.in;
+  const me=reaction(),L=d.in?[...(me?[{label:'You, this run',ms:me,you:1}]:[]),...d.groups]:[],top=Math.max(1,...L.map(x=>x.ms));
+  $('found').replaceChildren(...L.map(x=>{const li=document.createElement('li');if(x.you)li.className='you';const a=document.createElement('span'),b=document.createElement('span'),c=document.createElement('b');a.textContent=x.label+(x.n?` (${fmt(x.n)} people)`:'');b.textContent=fmt(x.ms)+' ms';c.style.width=100*x.ms/top+'%';li.append(a,b,c);return li}));
+  $('sMsg').textContent=!d.in?(d.people?`${fmt(d.people)} ${d.people===1?'person has':'people have'} joined so far.`:''):d.groups.length?'Average reaction on toast, mozzie and light. Groups show the middle person, first run only.':`You're in. ${fmt(d.people)} so far. Comparisons appear once ten people in a group have joined.`;
+}
+const addRun=(o={})=>rpc('blink_study',{p_study:study,p_age:o.age||'',p_work:o.work||'',p_active:o.active||'',p_consent:o.consent||'',p_attempt:Math.min(runs,10000),p_keys:log.map(r=>r.k),p_ms:log.map(r=>r.ms),p_input:input,p_hz:hz()});
+async function refreshStudy(){try{let d=await rpc('blink_findings',{p_study:study||null});if(d.in)d=await addRun();drawStudy(d)}catch(e){$('sMsg').textContent=''}}
+$('sForm').onsubmit=e=>{e.preventDefault();const v=i=>document.querySelector(`#${i} input:checked`)?.value||'',o={age:v('sAge'),work:v('sWork'),active:v('sActive'),consent:$('sText').textContent};
+  if(!o.age&&!o.work&&!o.active){$('sMsg').textContent='Answer at least one, so we have something to compare.';return}
+  if(!study)study=uuid();
+  busy(e.target,'sMsg',async()=>{try{const d=await addRun(o);keep('byb-study',study);e.target.reset();drawStudy(d)}catch(x){$('sMsg').textContent=why(x,{run:"That run couldn't be checked. Play another and try again."})}})};
+$('sOff').onclick=async()=>{try{const d=await rpc('blink_study_leave',{p_study:study});study='';keep('byb-study',null);drawStudy(d);$('sMsg').textContent='Removed. Thank you for taking part.'}catch(e){$('sMsg').textContent=why(e,{})}};
+
 $('fForm').onsubmit=e=>{e.preventDefault();const r=e.target.querySelector('input:checked')?.value||'',t=$('fText').value.trim();
   if(!r&&!t){$('fMsg').textContent='Pick one, or write a few words.';return}
   busy(e.target,'fMsg',async()=>{try{await rpc('blink_feedback',{p_rating:r,p_comment:t});e.target.reset();$('fMsg').textContent='Thank you. We read every one.'}catch(x){$('fMsg').textContent=why(x,{})}})};
