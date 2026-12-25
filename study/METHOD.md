@@ -99,7 +99,7 @@ Aim for at least 64 people in each group being compared, which is enough to dete
 
 ## Repeating it
 
-1. Copy this repository at the version you want to repeat.
+1. Copy this repository at the version you want to repeat. Version 1.0 is commit [`662631d`](https://github.com/attributedata/before-you-blink/tree/662631d), live from 25 December 2026.
 2. Set up your own Supabase project with the files in `db/` that start "Before you blink", and change `API` and `KEY` in `index.html`. The tables use a `private` schema and three helpers from Hold the light's setup: `private.hash_token`, `private.blocked_words` and the `net` and `cron` extensions.
 3. Collect new players, export, and run `analyse.py`.
 
