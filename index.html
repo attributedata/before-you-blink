@@ -206,6 +206,7 @@ fieldset{border:0;margin:0;padding:0}
   #dash .row>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
   #dash .track{position:relative;height:3px;background:#e2ddf3;border-radius:3px;margin:0 7px}
   #dash .track i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--you);box-shadow:0 0 0 2px #fff}
+  #dash .plain{grid-template-columns:minmax(0,1fr) auto}
   #dash .versus{position:relative;height:22px;background:linear-gradient(#cfc7ea,#cfc7ea) 50%/2px 100% no-repeat}
   #dash .versus i{position:absolute;top:5px;height:12px;min-width:2px;background:var(--you);border-radius:4px 0 0 4px}
   #dash .versus .slow{background:var(--them);border-radius:0 4px 4px 0}
@@ -550,11 +551,16 @@ function drawDash(d){
   out.push(groupsCard(d));
   const gs=[...d.games].filter(g=>g.me!=null&&G[g.k]&&g.k!=='button').sort((a,b)=>open?(a.me-(a.ms??a.me))-(b.me-(b.ms??b.me)):a.me-b.me),mx=Math.max(1,...gs.flatMap(g=>[g.me,g.ms||0]))*1.04,best=gs[0];
   const gap=Math.max(1,...gs.map(g=>g.ms==null?0:Math.abs(g.me-g.ms)));
-  if(gs.length)out.push(card('Round by round',open&&best.ms!=null?(best.me<best.ms?`Your strongest is ${G[best.k].l}. `:'')+'Bars to the left mean you beat the middle player. To the right, they beat you. Gaps are in milliseconds.':'Your usual time when you hit it. Further left is quicker.',
+  /* Rounds with no speed to plot still get a row: the red button, rounds missed every time, and rounds not played yet. */
+  const rest=Object.keys(G).filter(k=>!gs.some(g=>g.k===k)).map(k=>d.games.find(g=>g.k===k)||{k}).sort((a,b)=>(b.k==='button')-(a.k==='button')||(b.tries||0)-(a.tries||0));
+  const said=g=>!g.tries?'not played yet':g.k==='button'?(g.tries===1?(g.hits?'held it':'touched it'):`held ${g.hits} of ${g.tries}`):g.tries===1?'missed':`missed all ${g.tries}`;
+  const crowd=g=>g.missed==null?'':g.k==='button'?`, ${g.missed}% of players touched it`:`, middle player ${fmt(g.ms)} ms, ${g.missed}% missed it`;
+  out.push(card('Round by round',!best?'Every round you hit gets a time here.':open&&best.ms!=null?(best.me<best.ms?`Your strongest is ${G[best.k].l}. `:'')+'Bars to the left mean you beat the middle player. To the right, they beat you. Gaps are in milliseconds.':'Your usual time when you hit it. Further left is quicker.',
     ...gs.map(g=>{const cmp=g.ms!=null,t=el('div',cmp?'versus':'track'),a=el('i'),x=g.me-(g.ms||0);
       if(cmp){a.style.width=48*Math.abs(x)/gap+'%';a.style[x<0?'right':'left']='50%';if(x>0)a.className='slow'}else a.style.left=pct(g.me,mx);
       t.append(a);return el('div','row',el('span','',G[g.k].l),t,el('span','',!cmp?fmt(g.me)+' ms':x===0?'level':`${fmt(Math.abs(x))} ${x<0?'quicker':'slower'}`))}),
-    ...(open?[el('details','',el('summary','','See every number'),...gs.map(g=>el('div','',`${G[g.k].l}: you ${fmt(g.me)} ms${g.ms!=null?`, middle player ${fmt(g.ms)} ms, ${g.missed}% missed it`:''}`)))]:[])));
+    ...rest.map(g=>el('div','row plain',el('span','',G[g.k].l),el('span','',said(g)))),
+    ...(open?[el('details','',el('summary','','See every number'),...gs.map(g=>el('div','',`${G[g.k].l}: you ${fmt(g.me)} ms${crowd(g)}`)),...rest.map(g=>el('div','',`${G[g.k].l}: ${said(g)}${crowd(g)}`)))]:[])));
   if(me.runs.length>1)out.push(card('You, run by run','Your average on toast, mozzie and light. Tap the line to read a run.',...line(me.runs.map(r=>({at:'Run '+r.attempt,ms:r.ms})),'#e2521f','Your reaction time by run')));
   const ds=d.days.filter(x=>x.ms!=null).map(x=>({at:day(x.d),ms:x.ms,n:x.n}));
   if(ds.length>1)out.push(card('How the study is moving','The middle reaction time as more people join. Tap the line to read a day.',...line(ds,'#5a45c4','Middle reaction time by day')));
