@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Before you blink</title>
-<meta name="claude:search" content="A rapid-fire reaction game of ten tiny rounds, each over in a second or two: grab the toast, swat the mozzie, stop the bus, don't touch the button. Every tap is timed in milliseconds and the lowest total wins. Bright flat cartoon colours that change every round. After a run there is a public tally board, a result card to share, the research behind each round, an optional study comparing reaction time by age, work and exercise, and forms for feedback and for commissioning a game. Also: microgame, split-second game, reaction time test, one-button party game.">
+<meta name="claude:search" content="A rapid-fire reaction game of ten tiny rounds, each over in a second or two: grab the toast, swat the mozzie, stop the bus, don't touch the button. Every tap is timed in milliseconds and the lowest total wins. Bright flat cartoon colours that change every round. After a run there is a public tally board, a result card to share, the research behind each round, an optional study comparing reaction time by age, gender, work and exercise, and forms for feedback and for commissioning a game. Also: microgame, split-second game, reaction time test, one-button party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Ten tiny games in about 20 seconds. Lowest time wins.">
 <meta property="og:title" content="Before you blink">
@@ -211,7 +211,7 @@ fieldset{border:0;margin:0;padding:0}
   #dash .versus i{position:absolute;top:5px;height:12px;min-width:2px;background:var(--you);border-radius:4px 0 0 4px}
   #dash .versus .slow{background:var(--them);border-radius:0 4px 4px 0}
   #dash svg{display:block;width:100%;height:150px;touch-action:pan-y;overflow:visible}
-  #dash .tabs{display:flex;gap:8px;margin:10px 0 4px}
+  #dash .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
   #dash .tabs button{min-height:44px;padding:6px 14px;font-size:15px;background:#ece8fb;color:var(--ink)}
   #dash .tabs [aria-pressed=true]{background:var(--ink);color:#fff}
   #dash .ten{display:flex;gap:6px;margin-top:12px}
@@ -225,14 +225,15 @@ fieldset{border:0;margin:0;padding:0}
   </style>
   <section id="study">
     <h2 id="sHead">Are you quick for your age?</h2>
-    <p id="sIntro">Three taps and your run joins our small study on reaction time. You get your own dashboard, showing how you compare by age, work and exercise. It's optional. Under 13? Get a parent or guardian to do this part with you.</p>
+    <p id="sIntro">A few taps and your run joins our small study on reaction time. You get your own dashboard, showing how you compare by age, gender, work and exercise. It's optional. Under 13? Get a parent or guardian to do this part with you.</p>
     <form id="sForm">
       <fieldset><legend>Your age</legend><div class="chips" id="sAge"></div></fieldset>
+      <fieldset><legend>Your gender</legend><div class="chips" id="sGender"></div></fieldset>
       <fieldset><legend>Your days are mostly</legend><div class="chips" id="sWork"></div></fieldset>
       <fieldset><legend>In a usual week, how long are you active enough to breathe harder?</legend><div class="chips" id="sActive"></div></fieldset>
       <p class="small" id="sSkip">Skip any you'd rather not answer.</p>
       <p id="sAdult" class="msg" hidden>Grown-up needed here. Please read this with them, then tick the box yourself.</p>
-      <p id="sTeen" class="small" hidden>In plain words: we keep your three answers and how fast you tapped, to compare age groups. Not your name. You can delete it all later. If you're not sure, ask a parent first.</p>
+      <p id="sTeen" class="small" hidden>In plain words: we keep your answers and how fast you tapped, to compare age groups. Not your name. You can delete it all later. If you're not sure, ask a parent first.</p>
       <label class="ok" for="sOk"><input id="sOk" type="checkbox" required><span id="sText"></span></label>
       <div><button>Add my run</button></div>
     </form>
@@ -278,7 +279,7 @@ fieldset{border:0;margin:0;padding:0}
     <a class="logo" href="https://www.attributedata.com/" target="_blank" rel="noopener" aria-label="Attribute Data website"><svg viewBox="0 0 295 63" aria-hidden="true"><use href="#ad"/></svg></a>
     <p>Before you blink is made by <a href="https://www.attributedata.com/" target="_blank" rel="noopener">Attribute Data</a>, a data and AI consultancy in Singapore. Directed by us, built with AI. Follow us on <a href="https://www.linkedin.com/company/6426797" target="_blank" rel="noopener">LinkedIn</a>.</p>
     <p class="small">How scoring works: ten different rounds, added up in milliseconds. A miss costs 1,000. Reacting in under 100 ms counts as a false start, <a href="https://pure.ul.ie/en/publications/sprint-start-regulation-in-athletics-a-critical-review/" target="_blank" rel="noopener">the same cut-off sprinters get</a>. A blink takes <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706" target="_blank" rel="noopener">roughly 100 to 400 ms</a>. Many screens only redraw every 16,667 microseconds, so nobody can honestly win by a single microsecond.</p>
-    <p class="small">What we keep: the name and time you add to the board, whatever you send in the two forms, and, if you join the study, your three answers with your round times, attempt number, whether you tapped or clicked, screen speed and the date. The study is a game played on people's own phones, so treat its results as a clue and not proof. The best times, nicknames and random passes for everyone who plays on this device stay in this browser. The game has no analytics or ads.</p>
+    <p class="small">What we keep: the name and time you add to the board, whatever you send in the two forms, and, if you join the study, your answers with your round times, attempt number, whether you tapped or clicked, screen speed and the date. The study is a game played on people's own phones, so treat its results as a clue and not proof. The best times, nicknames and random passes for everyone who plays on this device stay in this browser. The game has no analytics or ads.</p>
   </section>
 </main>
 
@@ -398,7 +399,7 @@ const API='https://qjfxvgbdyhhyfgcblmfe.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const keep=(k,v)=>{try{return v===undefined?localStorage.getItem(k)||'':v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return''}};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 /* Several people can share one phone. Each player has their own set of passes; switching swaps the set and reloads. */
-const SET=['byb-id','byb-name','byb-best','byb-study','byb-runs','byb-seen'];
+const SET=['byb-id','byb-name','byb-best','byb-study','byb-runs','byb-seen','byb-nog'];
 let crew;try{crew=JSON.parse(keep('byb-crew')||'null')}catch{}
 if(!crew?.all?.length)crew={at:0,all:[{label:'',set:{}}]};
 const label=(p,n)=>p.label||(n===crew.at?keep('byb-name'):p.set['byb-name'])||'Player '+(n+1);
@@ -500,12 +501,13 @@ let study=keep('byb-study'),runs=+keep('byb-runs')||(keep('byb-best')?1:0),input
 const chips=(id,a)=>{$(id).innerHTML=a.map(t=>`<label><input type="radio" name="${id}" value="${t}">${t==='Studying'?'School or studying':t}</label>`).join('')};
 const AGE=['Under 10','10 to 12','13 to 17','18 to 24','25 to 34','35 to 44','45 to 54','55 to 64','65 and over'];
 const WORK=['Desk or computer','On my feet or with my hands','Driving or machinery','Caring, teaching or serving','Studying','Retired or not working'];
+const GENDER=['Female','Male','Another gender'];
 const ACTIVE=['Hardly at all','Under 1 hour','1 to 2.5 hours','Over 2.5 hours'];
 /* Under 13, a parent or guardian has to agree. From 13, players can agree for themselves. */
 const YOUNG=['Under 10','10 to 12'],consent=()=>{const a=document.querySelector('#sAge input:checked')?.value,use='to study reaction time and share group results.';
   $('sText').textContent=YOUNG.includes(a)?`I'm this player's parent or guardian. Attribute Data may use these answers and their game times, from this run and their later ones on this device, ${use}`:`${!a||a==='13 to 17'?"I'm 13 or over. ":''}Attribute Data may use my answers and game times, from this run and my later ones on this device, ${use}`;
   $('sTeen').hidden=a!=='13 to 17';$('sAdult').hidden=!YOUNG.includes(a)};
-chips('sAge',AGE);$('sAge').addEventListener('change',()=>{$('sOk').checked=false;consent()});$('sForm').addEventListener('reset',()=>setTimeout(consent));consent();chips('sWork',WORK);chips('sActive',ACTIVE);
+chips('sAge',AGE);$('sAge').addEventListener('change',()=>{$('sOk').checked=false;consent()});$('sForm').addEventListener('reset',()=>setTimeout(consent));consent();chips('sWork',WORK);chips('sActive',ACTIVE);chips('sGender',GENDER);
 const hz=()=>{const g=[...gaps].sort((a,b)=>a-b),m=g[g.length>>1];return m?Math.min(400,Math.max(20,Math.round(1000/m))):null};
 /* The study dashboard. Group numbers arrive only once ten people are behind them. */
 const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e},ppl=n=>`${fmt(n)} ${n===1?'person':'people'}`,day=d=>new Date(d+'T00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'});
@@ -528,12 +530,12 @@ function line(pts,color,name){
   return[s,say,all];
 }
 function groupsCard(d){
-  const box=el('div'),tabs=el('div','tabs'),N={age:'Age',work:'Work',active:'Exercise'};
-  const draw=()=>{const order={age:AGE,work:WORK,active:ACTIVE}[tab],g=order.map(l=>d.groups.find(x=>x.dim===tab&&x.label===l)||{label:l,n:0,ms:null}),top=Math.max(1,...g.map(x=>x.ms||0));
-    box.replaceChildren(...g.map(x=>{const mine=d.me[tab]===x.label,b=el('div'),r=el('div','bar'+(x.ms==null?' no':mine?' y':''),el('span','',(x.label==='Studying'?'School or studying':x.label)+(mine?' (your group)':'')),el('span','',x.ms==null?`${x.n} of 10 people`:fmt(x.ms)+' ms'),b);if(x.ms==null)b.style.setProperty('--w',x.n*10+'%');else b.style.width=pct(x.ms,top);return r}));
+  const box=el('div'),tabs=el('div','tabs'),N={age:'Age',gender:'Gender',work:'Work',active:'Exercise'};
+  const draw=()=>{const order={age:AGE,gender:GENDER,work:WORK,active:ACTIVE}[tab],g=order.map(l=>d.groups.find(x=>x.dim===tab&&x.label===l)||{label:l,n:0,ms:null}),top=Math.max(1,...g.map(x=>x.ms||0));
+    box.replaceChildren(...g.map(x=>{const mine=d.me[tab]===x.label,b=el('div'),r=el('div','bar'+(x.ms==null?' no':mine?' y':''),el('span','',(x.label==='Studying'?'School or studying':x.label)+(mine?' (your group)':'')),el('span','',x.ms==null?(tab==='gender'?'opens at ten people':`${x.n} of 10 people`):fmt(x.ms)+' ms'),b);if(x.ms==null)b.style.setProperty('--w',(tab==='gender'?0:x.n*10)+'%');else b.style.width=pct(x.ms,top);return r}));
     for(const b of tabs.children)b.setAttribute('aria-pressed',b.value===tab)};
   for(const k in N){const b=el('button','',N[k]);b.type='button';b.value=k;b.onclick=()=>{tab=k;draw()};tabs.append(b)}
-  draw();return card('Age, work and exercise','The middle reaction time in each group. Shorter is quicker. A group opens at ten people.',tabs,box);
+  draw();return card('Group by group','The middle reaction time in each group. Shorter is quicker. A group opens at ten people.',tabs,box);
 }
 function drawDash(d){
   $('sForm').hidden=$('sIntro').hidden=true;$('sSkip').hidden=true;$('sOff').hidden=false;$('sHead').textContent='How you compare';$('sMsg').textContent='';
@@ -548,6 +550,9 @@ function drawDash(d){
   if(d.spread){const by=Object.fromEntries(d.spread.map(x=>[x.from,x.n])),k=d.spread.map(x=>x.from),bins=[];for(let b=Math.min(...k);b<=Math.max(...k);b+=50)bins.push(b);
     const hi=Math.max(...d.spread.map(x=>x.n)),mine=me.first?Math.min(600,Math.max(100,Math.floor(me.first/50)*50)):0,every=bins.length>7?2:1;
     out.push(card('Where you land','People by first reaction time, in milliseconds. Your bar is orange.',el('div','hist',...bins.map((b,i)=>{const bar=el('i');bar.style.height=112*(by[b]||0)/hi+'px';return el('div',b===mine?'y':'',by[b]?String(by[b]):'',bar,el('small','',i%every?'':b===600?'600+':String(b)))}))))}
+  /* People who joined before the gender question existed can add it, or say no thanks. */
+  if(!me.gender&&!keep('byb-nog')){const row=el('div','tabs',...[...GENDER,'Rather not say'].map(t=>{const b=el('button','',t);b.type='button';b.onclick=async()=>{if(!GENDER.includes(t)){keep('byb-nog','1');b.closest('.card').remove();return}try{drawDash(await rpc('blink_study_gender',{p_study:study,p_gender:t}))}catch(e){$('sMsg').textContent=why(e,{})}};return b}));
+    out.push(card('One more, if you like: your gender',(YOUNG.includes(me.age)?'Grown-up, please choose this with them. ':'')+'We added this question later. It joins your other answers.',row))}
   out.push(groupsCard(d));
   const gs=[...d.games].filter(g=>g.me!=null&&G[g.k]&&g.k!=='button').sort((a,b)=>open?(a.me-(a.ms??a.me))-(b.me-(b.ms??b.me)):a.me-b.me),mx=Math.max(1,...gs.flatMap(g=>[g.me,g.ms||0]))*1.04,best=gs[0];
   const gap=Math.max(1,...gs.map(g=>g.ms==null?0:Math.abs(g.me-g.ms)));
@@ -576,13 +581,13 @@ const loadDash=async()=>{const d=await rpc('blink_dashboard',{p_study:study});d.
 async function lab(){$('end').classList.add('lab');$('sForm').hidden=$('sIntro').hidden=true;$('sHead').textContent='How you compare';$('sMsg').textContent='Fetching the latest…';paint('#b7a5f5');show('end');
   try{const d=await rpc('blink_dashboard',{p_study:study});if(d.in)drawDash(d);else{study='';keep('byb-study',null);home()}}catch(e){$('sMsg').textContent=why(e,{})}}
 $('lab').onclick=lab;$('labHome').onclick=()=>home();
-const addRun=(o={})=>rpc('blink_study',{p_study:study,p_age:o.age||'',p_work:o.work||'',p_active:o.active||'',p_consent:o.consent||'',p_attempt:Math.min(runs,10000),p_keys:log.map(r=>r.k),p_ms:log.map(r=>r.ms),p_input:input,p_hz:hz()});
+const addRun=(o={})=>rpc('blink_study',{p_study:study,p_age:o.age||'',p_work:o.work||'',p_active:o.active||'',p_consent:o.consent||'',p_attempt:Math.min(runs,10000),p_keys:log.map(r=>r.k),p_ms:log.map(r=>r.ms),p_input:input,p_hz:hz(),p_gender:o.gender||''});
 async function refreshStudy(){try{let d=await rpc('blink_findings',{p_study:study||null});if(d.in){await addRun();await loadDash()}else drawStudy(d)}catch(e){$('sMsg').textContent=''}}
-$('sForm').onsubmit=e=>{e.preventDefault();const v=i=>document.querySelector(`#${i} input:checked`)?.value||'',o={age:v('sAge'),work:v('sWork'),active:v('sActive'),consent:$('sText').textContent};
-  if(!o.age&&!o.work&&!o.active){$('sMsg').textContent='Answer at least one, so we have something to compare.';return}
+$('sForm').onsubmit=e=>{e.preventDefault();const v=i=>document.querySelector(`#${i} input:checked`)?.value||'',o={age:v('sAge'),work:v('sWork'),active:v('sActive'),gender:v('sGender'),consent:$('sText').textContent};
+  if(!o.age&&!o.work&&!o.active&&!o.gender){$('sMsg').textContent='Answer at least one, so we have something to compare.';return}
   if(!study)study=uuid();
-  busy(e.target,'sMsg',async()=>{try{await addRun(o);keep('byb-study',study);e.target.reset();await loadDash();$('study').scrollIntoView()}catch(x){$('sMsg').textContent=why(x,{run:"That run couldn't be checked. Play another and try again."})}})};
-$('sOff').onclick=async()=>{try{const d=await rpc('blink_study_leave',{p_study:study});study='';keep('byb-study',null);keep('byb-seen',null);if($('end').classList.contains('lab')){home();return}drawStudy(d);$('sMsg').textContent='Removed. Thank you for taking part.'}catch(e){$('sMsg').textContent=why(e,{})}};
+  busy(e.target,'sMsg',async()=>{try{await addRun(o);keep('byb-study',study);if(!o.gender)keep('byb-nog','1');e.target.reset();await loadDash();$('study').scrollIntoView()}catch(x){$('sMsg').textContent=why(x,{run:"That run couldn't be checked. Play another and try again."})}})};
+$('sOff').onclick=async()=>{try{const d=await rpc('blink_study_leave',{p_study:study});study='';keep('byb-study',null);keep('byb-seen',null);keep('byb-nog',null);if($('end').classList.contains('lab')){home();return}drawStudy(d);$('sMsg').textContent='Removed. Thank you for taking part.'}catch(e){$('sMsg').textContent=why(e,{})}};
 
 $('fForm').onsubmit=e=>{e.preventDefault();const r=e.target.querySelector('input:checked')?.value||'',t=$('fText').value.trim();
   if(!r&&!t){$('fMsg').textContent='Pick one, or write a few words.';return}
