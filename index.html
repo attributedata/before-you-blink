@@ -54,6 +54,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   <p>Ten tiny games in about 20 seconds. Do what it says, fast. Lowest time wins.</p>
   <button id="play">Go</button>
   <p id="best" hidden></p>
+  <button id="lab" class="alt" hidden>See how the study is going</button>
   <svg id="by" viewBox="0 0 295 63" role="img" aria-label="By Attribute Data"><use href="#ad"/></svg>
 </main>
 
@@ -175,27 +176,60 @@ fieldset{border:0;margin:0;padding:0}
   </section>
 
   <style>
-  #study{background:#b7a5f5}
-  #found{display:grid;gap:10px;margin:20px 0 12px;padding:0;list-style:none}
-  #found li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-weight:800}
-  #found b{grid-column:1/-1;height:18px;border-radius:6px;background:var(--ink)}
-  #found .you b{background:#ff6a3d}
+  #study{background:#b7a5f5;--you:#e2521f;--them:#5a45c4}
   #study .off{background:none;color:var(--ink);text-decoration:underline;min-height:44px;padding:8px 0;font-size:15px}
+  #dash{display:grid;gap:14px;margin-top:20px}
+  #dash .card{background:#fff;border-radius:20px;padding:18px}
+  #dash h3{margin:0 0 2px}
+  #dash .sub{font-size:14px;margin:0 0 14px}
+  #dash .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:14px}
+  #dash .stats b{display:block;font:400 32px/1.05 var(--big)}
+  #dash .stats span{font-size:14px;font-weight:700}
+  #dash .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:15px;font-weight:700;margin-top:11px}
+  #dash .bar div{grid-column:1/-1;height:12px;border-radius:0 4px 4px 0;background:var(--them)}
+  #dash .bar.y div{background:var(--you)}
+  #dash .bar.no div{background:linear-gradient(var(--them),var(--them)) left/var(--w) 100% no-repeat #e9e5f8;opacity:.5}
+  #dash .bar.no span{font-weight:500}
+  #dash .hist{display:flex;align-items:flex-end;gap:2px;height:150px}
+  #dash .hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;font-weight:700;height:100%}
+  #dash .hist i{display:block;background:var(--them);border-radius:4px 4px 0 0}
+  #dash .hist .y i{background:var(--you)}
+  #dash .hist small{font-size:13px;font-weight:500;margin-top:5px;height:19px;white-space:nowrap}
+  #dash .row{display:grid;grid-template-columns:6.2em minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:14px;font-weight:700;min-height:32px}
+  #dash .row>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  #dash .track{position:relative;height:3px;background:#e2ddf3;border-radius:3px;margin:0 7px}
+  #dash .track i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--you);box-shadow:0 0 0 2px #fff}
+  #dash .versus{position:relative;height:22px;background:linear-gradient(#cfc7ea,#cfc7ea) 50%/2px 100% no-repeat}
+  #dash .versus i{position:absolute;top:5px;height:12px;min-width:2px;background:var(--you);border-radius:4px 0 0 4px}
+  #dash .versus .slow{background:var(--them);border-radius:0 4px 4px 0}
+  #dash svg{display:block;width:100%;height:150px;touch-action:pan-y;overflow:visible}
+  #dash .tabs{display:flex;gap:8px;margin:10px 0 4px}
+  #dash .tabs button{min-height:44px;padding:6px 14px;font-size:15px;background:#ece8fb;color:var(--ink)}
+  #dash .tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+  #dash .ten{display:flex;gap:6px;margin-top:12px}
+  #dash .ten i{flex:1;height:14px;border-radius:5px;background:#e2ddf3}
+  #dash .ten .on{background:var(--them)}
+  #dash details{font-size:14px;margin-top:10px}#dash summary{font-weight:700;min-height:32px;cursor:pointer}
+  #dash .back{background:var(--ink);color:#fff}
+  #dash .back button{background:#ffc42e;color:var(--ink)}#dash .back .alt{background:none;color:#fff;box-shadow:inset 0 0 0 3px #fff}
+  #end.lab section:not(#study,#credits){display:none}
+  #end:not(.lab) .labonly{display:none}
   </style>
   <section id="study">
-    <h2>Are you quick for your age?</h2>
-    <p id="sIntro">Three taps and your run joins our small study on reaction time. We want to see whether age, work or exercise makes a difference. It's optional, and for players 18 and over.</p>
+    <h2 id="sHead">Are you quick for your age?</h2>
+    <p id="sIntro">Three taps and your run joins our small study on reaction time. You get your own dashboard, showing how you compare by age, work and exercise. It's optional, and for players 18 and over.</p>
     <form id="sForm">
       <fieldset><legend>Your age</legend><div class="chips" id="sAge"></div></fieldset>
       <fieldset><legend>Your days are mostly</legend><div class="chips" id="sWork"></div></fieldset>
       <fieldset><legend>In a usual week, how long are you active enough to breathe harder?</legend><div class="chips" id="sActive"></div></fieldset>
-      <p class="small">Skip any you'd rather not answer.</p>
+      <p class="small" id="sSkip">Skip any you'd rather not answer.</p>
       <label class="ok" for="sOk"><input id="sOk" type="checkbox" required><span id="sText">I'm 18 or over. Attribute Data may use these answers and my game times, from this run and later ones in this browser, to study reaction time and share group results.</span></label>
       <div><button>Add my run</button></div>
     </form>
-    <ul id="found"></ul>
+    <div id="dash" hidden></div>
     <p class="msg" id="sMsg" role="status"></p>
-    <p class="small">We don't store your name, email or location with your answers. We only share results for groups of ten or more.</p>
+    <p class="labonly"><button class="off" id="labHome">Back to the start</button></p>
+    <p class="small">We don't store your name, email or location with your answers. Group results appear only once ten people are behind them.</p>
     <button class="off" id="sOff" hidden>Remove my answers and runs</button>
   </section>
 
@@ -233,7 +267,7 @@ fieldset{border:0;margin:0;padding:0}
   <section id="credits">
     <a class="logo" href="https://www.attributedata.com/" target="_blank" rel="noopener" aria-label="Attribute Data website"><svg viewBox="0 0 295 63" aria-hidden="true"><use href="#ad"/></svg></a>
     <p>Before you blink is made by <a href="https://www.attributedata.com/" target="_blank" rel="noopener">Attribute Data</a>, a data and AI consultancy in Singapore. Directed by us, built with AI. Follow us on <a href="https://www.linkedin.com/company/6426797" target="_blank" rel="noopener">LinkedIn</a>.</p>
-    <p class="small">How scoring works: ten rounds, added up in milliseconds. A miss costs 1,000. Reacting in under 100 ms counts as a false start, <a href="https://pure.ul.ie/en/publications/sprint-start-regulation-in-athletics-a-critical-review/" target="_blank" rel="noopener">the same cut-off sprinters get</a>. A blink takes <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706" target="_blank" rel="noopener">roughly 100 to 400 ms</a>. Many screens only redraw every 16,667 microseconds, so nobody can honestly win by a single microsecond.</p>
+    <p class="small">How scoring works: ten different rounds, added up in milliseconds. A miss costs 1,000. Reacting in under 100 ms counts as a false start, <a href="https://pure.ul.ie/en/publications/sprint-start-regulation-in-athletics-a-critical-review/" target="_blank" rel="noopener">the same cut-off sprinters get</a>. A blink takes <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706" target="_blank" rel="noopener">roughly 100 to 400 ms</a>. Many screens only redraw every 16,667 microseconds, so nobody can honestly win by a single microsecond.</p>
     <p class="small">What we keep: the name and time you add to the board, whatever you send in the two forms, and, if you join the study, your three answers with your round times, attempt number, whether you tapped or clicked, screen speed and the date. The study is a game played on people's own phones, so treat its results as a clue and not proof. Your best time and random passes for the board and study stay in this browser. The game has no analytics or ads.</p>
   </section>
 </main>
@@ -249,7 +283,13 @@ const duck=(x,y,z=1,f=1)=>`<g transform="translate(${x} ${y}) scale(${z*f} ${z})
 const cat=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-58-10-54-70-22-48Q0-54 22-48L54-70 58-10Q62 52 0 54-62 52-58-10Z" fill="#8b7bd8" ${S}/><circle cx="-22" cy="-8" r="8" fill="${I}"/><circle cx="22" cy="-8" r="8" fill="${I}"/><path d="M-8 10H8L0 19ZM0 19Q-10 32-18 24M0 19Q10 32 18 24M-40 12-74 6M-40 22-72 28M40 12 74 6M40 22 72 28" fill="${I}" fill-opacity=".001" ${S}/></g>`;
 
 /* Each game: w = instruction, c = background, draw(st) = picture, f(t,st) = each frame, tap(t,st,key) = on tap. t is ms since the round appeared. */
+const spiky=(x,y)=>{let p='';for(let i=0;i<36;i++){const a=i*Math.PI/18,k=i%2?1:.84;p+=(i?'L':'M')+(x+84*k*Math.cos(a)).toFixed(1)+' '+(y+98*k*Math.sin(a)).toFixed(1)}
+  return `<path d="M${x} ${y-88}q-4-26 12-40" ${S} fill="none"/><path d="${p}Z" fill="#8fae3a" ${S}/><path d="M${x+20} ${y-78}q46 24 44 80-4 50-38 74 14-72-6-154z" fill="#6d8a28"/><path d="M${x-30} ${y-34}l10-12 10 12M${x-8} ${y+34}l10-12 10 12M${x-46} ${y+18}l10-12 10 12M${x-4} ${y-6}l10-12 10 12" fill="none" stroke="${I}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`};
 const G={
+durian:{l:'Durian',w:'Tap the cheaper one',c:'#f2e6cb',n:2,
+  draw(st){const a=12+Math.random()*18|0,d=1+Math.random()*9|0,p=shuffle([a,a+d]);st.o=p[0]<p[1]?0:1;st.x=[a,a+d];return[0,1].map(i=>{const x=100+i*200;return`<g data-k="${i}"><rect x="${i*200-100*(1-i)}" y="20" width="300" height="370" fill="#fff" fill-opacity=".001"/>${spiky(x,150)}<path d="M${x-68} 278H${x+68}V350H${x-68}Z" fill="#fff" ${S}/><text x="${x}" y="332" text-anchor="middle" font-family="Bowlby One,Arial Black,sans-serif" font-size="50" fill="${I}">$${p[i]}</text></g>`}).join('')},
+  f(t){if(t>2600)miss('Sold out')},
+  tap(t,st,k){if(t<250||k==null||k==='key')return;+k===st.o?done(t):miss('That was dearer')}},
 toast:{l:'Toast',w:'Grab the toast',c:'#ffc42e',
   draw(st){st.on=LEAD+R(300,1300);return`<g id="t"><path d="M122 205V130q-16-34 22-38h36q38 4 22 38v75z" fill="#c9762b" ${S}/><path d="M204 205V130q-16-34 22-38h36q38 4 22 38v75z" fill="#e39a46" ${S}/></g><rect x="70" y="190" width="260" height="170" rx="36" fill="#e8f3f5" ${S}/><path d="M290 194q36 0 36 36v94q0 32-34 33z" fill="#a9c5cc"/><path d="M98 218H270" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M96 362v14M304 362v14" ${S}/><circle cx="130" cy="312" r="16" fill="#ff5a36" ${S}/><path d="M330 240h24" ${S}/>`},
   f(t,st){if(t>=st.on){st.s??=t;const k=Math.min(1,(t-st.s)/90);set('#t','transform',`translate(0 ${100-k*165})`);if(t-st.s>1000)miss('It went cold')}else set('#t','transform',`translate(${t>LEAD?Math.sin(t/14)*1.5:0} 100)`)},
@@ -296,8 +336,7 @@ const paint=c=>document.documentElement.style.setProperty('--bg',c);
 
 function begin(){
   try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
-  const all=shuffle(Object.keys(G)),extra=pick(all.slice(0,6));
-  order=[...all,extra];i=-1;log=[];gaps=[];
+  order=shuffle(Object.keys(G));i=-1;log=[];gaps=[];
   $('dots').innerHTML=order.map(()=>'<i></i>').join('');show('game');next();
 }
 function next(){
@@ -308,7 +347,7 @@ function next(){
 }
 function tick(now){if(!live)return;if(t0==null)t0=now;else gaps.push(now-prev);prev=now;g.f(now-t0,st);if(live)raf=requestAnimationFrame(tick)}
 function settle(ms,big,small,ok){
-  if(!live)return;live=false;cancelAnimationFrame(raf);log.push({k:order[i],ms,ok});
+  if(!live)return;live=false;cancelAnimationFrame(raf);log.push({k:order[i],ms,ok,x:st.x});
   $('dots').children[i].className='on';$('word').textContent=big;$('sub').textContent=small;
   ok?beep(ms<250?880:660):beep(150,.2,'square');if(!ok)try{navigator.vibrate?.(60)}catch{}
   timer=setTimeout(next,ok?620:850);
@@ -323,14 +362,14 @@ function finish(){
   $('total').textContent=fmt(sum);
   $('micro').textContent=`That's ${fmt(sum*1000)} microseconds.`+(rec?'':` Your best is ${fmt(best)} ms.`);
   $('rows').innerHTML=log.map(r=>`<li class="${r.ok?'':'bad'}"><span>${G[r.k].l}</span><span><b style="width:${r.ms/10}%"></b></span><span>${r.ok?fmt(r.ms)+' ms':'miss'}</span></li>`).join('');
-  end=sum;$('joinMsg').textContent='';$('shareMsg').textContent='';$('menu').hidden=true;facts();drawCard();paint('#ffc42e');runs++;keep('byb-runs',runs);show('end');refresh();refreshStudy();
+  end=sum;$('joinMsg').textContent='';$('shareMsg').textContent='';$('menu').hidden=true;facts();drawCard();paint('#ffc42e');runs++;keep('byb-runs',runs);$('end').classList.remove('lab');show('end');refresh();refreshStudy();
   $('again').disabled=$('show').disabled=true;
   setTimeout(()=>{$('again').disabled=$('show').disabled=false;$('again').focus({preventScroll:true})},450);
 }
 let end=0,prev=0;
 function home(){
   live=false;clearTimeout(timer);cancelAnimationFrame(raf);paint('#ff6a3d');show('start');
-  $('best').hidden=!best;$('best').textContent=`Your best: ${fmt(best)} ms`;
+  $('end').classList.remove('lab');$('lab').hidden=!keep('byb-study');$('best').hidden=!best;$('best').textContent=`Your best: ${fmt(best)} ms`;
 }
 function readTarget(){const m=/^#beat-(\d{1,5})$/.exec(location.hash);target=m?+m[1]:0;$('target').hidden=!target;$('target').textContent=`Time to beat: ${fmt(target)} ms`}
 
@@ -406,7 +445,7 @@ $('show').onclick=()=>$('flex').scrollIntoView({behavior:matchMedia('(prefers-re
 /* The research, next to this run's numbers */
 function facts(){
   const avg=ks=>{const a=log.filter(r=>r.ok&&ks.includes(r.k)).map(r=>r.ms);return a.length?Math.round(a.reduce((x,y)=>x+y)/a.length):null};
-  const re=avg(['toast','mozzie','light']),pr=avg(['kopi','bus']),ca=avg(['cat']),held=log.filter(r=>r.k==='button').every(r=>r.ok);
+  const re=avg(['toast','mozzie','light']),pr=avg(['kopi','bus']),ca=avg(['cat']),du=log.find(r=>r.k==='durian'),held=log.filter(r=>r.k==='button').every(r=>r.ok);
   const F=[
   [re?fmt(re)+' ms':'All missed','to react to toast, mozzie and light','Seeing it is only the start',
    `Your brain has to notice, decide and move your thumb. In a lab test of 1,469 adults, the average was 231 ms. Phones and screens add a delay of their own, so you're probably quicker than this says.`,
@@ -420,10 +459,13 @@ function facts(){
   [ca?fmt(ca)+' ms':'You tapped the cat','to tap what was not the cat','"Not" makes people work harder',
    'One explanation is that you think of the cat first, then turn away from it. Studies often find sentences with a "not" in them harder to process.',
    'Say what to do. "Tap the duck" is an easier instruction, and so is "reply by Friday" instead of "don\'t be late".','Dudschig and others, 2021','https://doi.org/10.1007/s10936-021-09804-0'],
+  [du?.ok?fmt(du.ms)+' ms':'You overpaid',`to choose between $${du?.x[0]} and $${du?.x[1]}`,'Close numbers slow people down',
+   `In a classic experiment, people took longer to pick the bigger number when the two were close together. Yours were $${du?.x[1]-du?.x[0]} apart.`,
+   'When a gap matters, say it out loud. "$3 cheaper" lands faster than two prices side by side. The same goes for a dashboard.','Moyer and Landauer, 1967','https://doi.org/10.1038/2151519a0'],
   ['10 for 10','instructions followed, back to back','You are not a goldfish',
    "You may have heard that people now have an eight-second attention span, shorter than a goldfish's. The BBC looked for the research behind it and couldn't find any.",
    "Short isn't the point. Give people a reason to want the next second.",'BBC News, 2017','https://www.bbc.com/news/health-38896790']];
-  if(log.some(r=>!r.ok))F[4][0]='Still here',F[4][1]='after ten games in a row';
+  if(log.some(r=>!r.ok))F[5][0]='Still here',F[5][1]='after ten games in a row';
   $('facts').innerHTML=F.map(([y,s,h,t,d,src,u])=>`<article><div class="you">${y}<small>${s}</small></div><div><h3>${h}</h3><p>${t} <a href="${u}" target="_blank" rel="noopener">${src}</a></p><p class="try"><b>Try this:</b> ${d}</p></div></article>`).join('');
 }
 
@@ -432,24 +474,82 @@ const busy=async(form,msg,fn)=>{const b=form.querySelector('button');b.disabled=
 /* The optional reaction time study. It has its own random pass, separate from the board's. */
 let study=keep('byb-study'),runs=+keep('byb-runs')||(keep('byb-best')?1:0),input='touch',gaps=[];
 const chips=(id,a)=>{$(id).innerHTML=a.map(t=>`<label><input type="radio" name="${id}" value="${t}">${t}</label>`).join('')};
-chips('sAge',['18 to 24','25 to 34','35 to 44','45 to 54','55 to 64','65 and over']);
-chips('sWork',['Desk or computer','On my feet or with my hands','Driving or machinery','Caring, teaching or serving','Studying','Retired or not working']);
-chips('sActive',['Hardly at all','Under 1 hour','1 to 2.5 hours','Over 2.5 hours']);
+const AGE=['18 to 24','25 to 34','35 to 44','45 to 54','55 to 64','65 and over'];
+const WORK=['Desk or computer','On my feet or with my hands','Driving or machinery','Caring, teaching or serving','Studying','Retired or not working'];
+const ACTIVE=['Hardly at all','Under 1 hour','1 to 2.5 hours','Over 2.5 hours'];
+chips('sAge',AGE);chips('sWork',WORK);chips('sActive',ACTIVE);
 const hz=()=>{const g=[...gaps].sort((a,b)=>a-b),m=g[g.length>>1];return m?Math.min(400,Math.max(20,Math.round(1000/m))):null};
-const reaction=()=>{const a=log.filter(r=>r.ok&&['toast','mozzie','light'].includes(r.k)).map(r=>r.ms);return a.length?Math.round(a.reduce((x,y)=>x+y)/a.length):null};
-function drawStudy(d){
-  $('sForm').hidden=d.in;$('sIntro').hidden=d.in;$('sOff').hidden=!d.in;
-  const me=reaction(),L=d.in?[...(me?[{label:'You, this run',ms:me,you:1}]:[]),...d.groups]:[],top=Math.max(1,...L.map(x=>x.ms));
-  $('found').replaceChildren(...L.map(x=>{const li=document.createElement('li');if(x.you)li.className='you';const a=document.createElement('span'),b=document.createElement('span'),c=document.createElement('b');a.textContent=x.label+(x.n?` (${fmt(x.n)} people)`:'');b.textContent=fmt(x.ms)+' ms';c.style.width=100*x.ms/top+'%';li.append(a,b,c);return li}));
-  $('sMsg').textContent=!d.in?(d.people?`${fmt(d.people)} ${d.people===1?'person has':'people have'} joined so far.`:''):d.groups.length?'Average reaction on toast, mozzie and light. Groups show the middle person, first run only.':`You're in. ${fmt(d.people)} so far. Comparisons appear once ten people in a group have joined.`;
+/* The study dashboard. Group numbers arrive only once ten people are behind them. */
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e},ppl=n=>`${fmt(n)} ${n===1?'person':'people'}`,day=d=>new Date(d+'T00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'});
+const card=(h,sub,...k)=>el('div','card',el('h3','',h),el('p','sub',sub),...k);
+let seen=null,tab='age';try{seen=JSON.parse(keep('byb-seen')||'null')}catch{}
+const pct=(v,m)=>Math.min(100,100*v/m)+'%';
+/* One line, labelled at both ends. Drag or tap to read any point. */
+function line(pts,color,name){
+  const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg'),say=el('p','sub',`${pts[0].at}: ${fmt(pts[0].ms)} ms. ${pts.at(-1).at}: ${fmt(pts.at(-1).ms)} ms.`),W=320,H=150;
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('role','img');s.setAttribute('aria-label',name);
+  const v=pts.map(p=>p.ms),lo=Math.min(...v),hi=Math.max(...v),pad=Math.max(15,(hi-lo)*.15),X=i=>12+i*(W-24)/Math.max(1,pts.length-1),Y=m=>26+(hi+pad-m)/(hi-lo+2*pad)*(H-52);
+  const add=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
+  add('path',{d:`M4 ${H-14}H${W-4}`,stroke:'#d9d3ee'});
+  add('path',{d:'M'+pts.map((p,i)=>X(i)+' '+Y(p.ms)).join('L'),fill:'none',stroke:color,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
+  const dot=add('circle',{r:5.5,fill:color,stroke:'#fff','stroke-width':2,cx:X(pts.length-1),cy:Y(v.at(-1))}),T=(i,a)=>add('text',{x:X(i),y:Y(v[i])-11,'text-anchor':a,'font-size':13,'font-weight':700,fill:I,'font-family':'Figtree,sans-serif'},fmt(v[i])+' ms');
+  if(pts.length>1)T(0,'start');T(pts.length-1,'end');
+  const at=e=>{const b=s.getBoundingClientRect(),i=Math.max(0,Math.min(pts.length-1,Math.round(((e.clientX-b.left)/b.width*W-12)/(W-24)*(pts.length-1))));dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(v[i]));say.textContent=`${pts[i].at}: ${fmt(v[i])} ms${pts[i].n?`, ${ppl(pts[i].n)}`:''}.`};
+  s.addEventListener('pointerdown',at);s.addEventListener('pointermove',at);
+  const all=el('details','',el('summary','','See every number'),...pts.map(p=>el('div','',`${p.at}: ${fmt(p.ms)} ms${p.n?`, ${ppl(p.n)}`:''}`)));
+  return[s,say,all];
 }
+function groupsCard(d){
+  const box=el('div'),tabs=el('div','tabs'),N={age:'Age',work:'Work',active:'Exercise'};
+  const draw=()=>{const order={age:AGE,work:WORK,active:ACTIVE}[tab],g=order.map(l=>d.groups.find(x=>x.dim===tab&&x.label===l)||{label:l,n:0,ms:null}),top=Math.max(1,...g.map(x=>x.ms||0));
+    box.replaceChildren(...g.map(x=>{const mine=d.me[tab]===x.label,b=el('div'),r=el('div','bar'+(x.ms==null?' no':mine?' y':''),el('span','',x.label+(mine?' (your group)':'')),el('span','',x.ms==null?`${x.n} of 10 people`:fmt(x.ms)+' ms'),b);if(x.ms==null)b.style.setProperty('--w',x.n*10+'%');else b.style.width=pct(x.ms,top);return r}));
+    for(const b of tabs.children)b.setAttribute('aria-pressed',b.value===tab)};
+  for(const k in N){const b=el('button','',N[k]);b.type='button';b.value=k;b.onclick=()=>{tab=k;draw()};tabs.append(b)}
+  draw();return card('Age, work and exercise','The middle reaction time in each group. Shorter is quicker. A group opens at ten people.',tabs,box);
+}
+function drawDash(d){
+  $('sForm').hidden=$('sIntro').hidden=true;$('sSkip').hidden=true;$('sOff').hidden=false;$('sHead').textContent='How you compare';$('sMsg').textContent='';
+  const out=[],me=d.me,stat=(v,t)=>el('div','',el('b','',v),el('span','',t)),open=d.people>=10;
+  const stats=el('div','stats',stat(me.first?fmt(me.first)+' ms':'No hits','your first reaction time in the study'));
+  if(open)stats.append(stat(fmt(d.all)+' ms','the middle player'),...(d.quicker!=null?[stat(d.quicker+'%','of players were slower than you')]:[]));
+  stats.append(stat(fmt(d.people),d.people===1?'person in the study':'people in the study'));
+  const top=el('div','card',stats),more=seen?d.people-seen.people:0;
+  if(seen&&(more>0||seen.on!==today()))top.append(el('p','sub',more>0?`Since you last looked on ${day(seen.on)}, ${ppl(more)} joined${seen.all&&d.all?seen.all===d.all?' and the middle time held at '+fmt(d.all)+' ms':`, and the middle time moved from ${fmt(seen.all)} to ${fmt(d.all)} ms`:''}.`:`Nobody new since ${day(seen.on)}. Know someone who thinks they're fast?`));
+  top.lastChild.style.margin='14px 0 0';if(top.lastChild===stats)stats.style.margin=0;out.push(top);
+  if(!open){const t=el('div','ten',...Array.from({length:10},(_,i)=>el('i',i<d.people?'on':'')));out.push(card('Comparisons open at ten people',`${ppl(d.people)} so far, ${10-d.people} to go. You're one of the first.`,t))}
+  if(d.spread){const by=Object.fromEntries(d.spread.map(x=>[x.from,x.n])),k=d.spread.map(x=>x.from),bins=[];for(let b=Math.min(...k);b<=Math.max(...k);b+=50)bins.push(b);
+    const hi=Math.max(...d.spread.map(x=>x.n)),mine=me.first?Math.min(600,Math.max(100,Math.floor(me.first/50)*50)):0,every=bins.length>7?2:1;
+    out.push(card('Where you land','People by first reaction time, in milliseconds. Your bar is orange.',el('div','hist',...bins.map((b,i)=>{const bar=el('i');bar.style.height=112*(by[b]||0)/hi+'px';return el('div',b===mine?'y':'',by[b]?String(by[b]):'',bar,el('small','',i%every?'':b===600?'600+':String(b)))}))))}
+  out.push(groupsCard(d));
+  const gs=[...d.games].filter(g=>g.me!=null&&G[g.k]&&g.k!=='button').sort((a,b)=>open?(a.me-(a.ms??a.me))-(b.me-(b.ms??b.me)):a.me-b.me),mx=Math.max(1,...gs.flatMap(g=>[g.me,g.ms||0]))*1.04,best=gs[0];
+  const gap=Math.max(1,...gs.map(g=>g.ms==null?0:Math.abs(g.me-g.ms)));
+  if(gs.length)out.push(card('Round by round',open&&best.ms!=null?(best.me<best.ms?`Your strongest is ${G[best.k].l}. `:'')+'Bars to the left mean you beat the middle player. To the right, they beat you. Gaps are in milliseconds.':'Your usual time when you hit it. Further left is quicker.',
+    ...gs.map(g=>{const cmp=g.ms!=null,t=el('div',cmp?'versus':'track'),a=el('i'),x=g.me-(g.ms||0);
+      if(cmp){a.style.width=48*Math.abs(x)/gap+'%';a.style[x<0?'right':'left']='50%';if(x>0)a.className='slow'}else a.style.left=pct(g.me,mx);
+      t.append(a);return el('div','row',el('span','',G[g.k].l),t,el('span','',!cmp?fmt(g.me)+' ms':x===0?'level':`${fmt(Math.abs(x))} ${x<0?'quicker':'slower'}`))}),
+    ...(open?[el('details','',el('summary','','See every number'),...gs.map(g=>el('div','',`${G[g.k].l}: you ${fmt(g.me)} ms${g.ms!=null?`, middle player ${fmt(g.ms)} ms, ${g.missed}% missed it`:''}`)))]:[])));
+  if(me.runs.length>1)out.push(card('You, run by run','Your average on toast, mozzie and light. Tap the line to read a run.',...line(me.runs.map(r=>({at:'Run '+r.attempt,ms:r.ms})),'#e2521f','Your reaction time by run')));
+  const ds=d.days.filter(x=>x.ms!=null).map(x=>({at:day(x.d),ms:x.ms,n:x.n}));
+  if(ds.length>1)out.push(card('How the study is moving','The middle reaction time as more people join. Tap the line to read a day.',...line(ds,'#5a45c4','Middle reaction time by day')));
+  const again=el('button','','Play another run'),inv=el('button','alt','Invite someone');again.onclick=begin;inv.onclick=async()=>{const t=`I joined a small study on reaction time. Ten tiny games, 20 seconds. ${HOME}`;if(navigator.share&&!window.claude&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}$('sMsg').textContent=await copy(t)?'Invitation copied. Paste it to someone.':t};
+  const back=el('div','card back',el('h3','','Come back and see what changes'),el('p','sub','Every new player moves these numbers. Look in again next week. In this browser, the start screen opens your dashboard, and it will tell you what changed since today.'),el('div','acts',again,inv));out.push(back);
+  $('dash').replaceChildren(...out);$('dash').hidden=false;
+  keep('byb-seen',JSON.stringify({people:d.people,all:d.all||null,on:today()}));
+}
+const today=()=>{const n=new Date();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+function drawStudy(d){$('dash').hidden=true;$('sForm').hidden=$('sIntro').hidden=$('sSkip').hidden=false;$('sOff').hidden=true;$('sHead').textContent='Are you quick for your age?';$('sMsg').textContent=d.people?`${ppl(d.people)} joined so far.`:''}
+const loadDash=async()=>{const d=await rpc('blink_dashboard',{p_study:study});d.in?drawDash(d):drawStudy(d)};
+/* From the start screen: the dashboard on its own, without playing first. */
+async function lab(){$('end').classList.add('lab');$('sForm').hidden=$('sIntro').hidden=true;$('sHead').textContent='How you compare';$('sMsg').textContent='Fetching the latest…';paint('#b7a5f5');show('end');
+  try{const d=await rpc('blink_dashboard',{p_study:study});if(d.in)drawDash(d);else{study='';keep('byb-study',null);home()}}catch(e){$('sMsg').textContent=why(e,{})}}
+$('lab').onclick=lab;$('labHome').onclick=()=>home();
 const addRun=(o={})=>rpc('blink_study',{p_study:study,p_age:o.age||'',p_work:o.work||'',p_active:o.active||'',p_consent:o.consent||'',p_attempt:Math.min(runs,10000),p_keys:log.map(r=>r.k),p_ms:log.map(r=>r.ms),p_input:input,p_hz:hz()});
-async function refreshStudy(){try{let d=await rpc('blink_findings',{p_study:study||null});if(d.in)d=await addRun();drawStudy(d)}catch(e){$('sMsg').textContent=''}}
+async function refreshStudy(){try{let d=await rpc('blink_findings',{p_study:study||null});if(d.in){await addRun();await loadDash()}else drawStudy(d)}catch(e){$('sMsg').textContent=''}}
 $('sForm').onsubmit=e=>{e.preventDefault();const v=i=>document.querySelector(`#${i} input:checked`)?.value||'',o={age:v('sAge'),work:v('sWork'),active:v('sActive'),consent:$('sText').textContent};
   if(!o.age&&!o.work&&!o.active){$('sMsg').textContent='Answer at least one, so we have something to compare.';return}
   if(!study)study=uuid();
-  busy(e.target,'sMsg',async()=>{try{const d=await addRun(o);keep('byb-study',study);e.target.reset();drawStudy(d)}catch(x){$('sMsg').textContent=why(x,{run:"That run couldn't be checked. Play another and try again."})}})};
-$('sOff').onclick=async()=>{try{const d=await rpc('blink_study_leave',{p_study:study});study='';keep('byb-study',null);drawStudy(d);$('sMsg').textContent='Removed. Thank you for taking part.'}catch(e){$('sMsg').textContent=why(e,{})}};
+  busy(e.target,'sMsg',async()=>{try{await addRun(o);keep('byb-study',study);e.target.reset();await loadDash();$('study').scrollIntoView()}catch(x){$('sMsg').textContent=why(x,{run:"That run couldn't be checked. Play another and try again."})}})};
+$('sOff').onclick=async()=>{try{const d=await rpc('blink_study_leave',{p_study:study});study='';keep('byb-study',null);keep('byb-seen',null);if($('end').classList.contains('lab')){home();return}drawStudy(d);$('sMsg').textContent='Removed. Thank you for taking part.'}catch(e){$('sMsg').textContent=why(e,{})}};
 
 $('fForm').onsubmit=e=>{e.preventDefault();const r=e.target.querySelector('input:checked')?.value||'',t=$('fText').value.trim();
   if(!r&&!t){$('fMsg').textContent='Pick one, or write a few words.';return}
