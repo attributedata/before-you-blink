@@ -74,6 +74,17 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #dots i{flex:1;height:9px;border-radius:9px;background:#1d133033}
 #dots i.on{background:var(--ink)}
 </style>
+<style>
+#nap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px;text-align:center}
+#nap h2{font-size:clamp(32px,9vw,44px);max-width:9em}
+#nChips{display:grid;gap:10px;width:min(100%,320px)}
+</style>
+<section id="nap" hidden>
+  <h2>How long did you sleep last night?</h2>
+  <div id="nChips"></div>
+  <p class="small">For the study you joined. We ask once a day and keep it with today's runs. Under 13? Ask your grown-up to answer with you.</p>
+</section>
+
 <section id="game" hidden aria-label="Game">
   <div id="dots"></div>
   <h2 id="word" aria-live="assertive"></h2>
@@ -225,12 +236,13 @@ fieldset{border:0;margin:0;padding:0}
   </style>
   <section id="study">
     <h2 id="sHead">Are you quick for your age?</h2>
-    <p id="sIntro">A few taps and your run joins our small study on reaction time. You get your own dashboard, showing how you compare by age, gender, work and exercise. It's optional. Under 13? Get a parent or guardian to do this part with you.</p>
+    <p id="sIntro">A few taps and your run joins our small study on reaction time. You get your own dashboard, showing how you compare by age, gender, work, exercise and sleep. It's optional. Under 13? Get a parent or guardian to do this part with you.</p>
     <form id="sForm">
       <fieldset><legend>Your age</legend><div class="chips" id="sAge"></div></fieldset>
       <fieldset><legend>Your gender</legend><div class="chips" id="sGender"></div></fieldset>
       <fieldset><legend>Your days are mostly</legend><div class="chips" id="sWork"></div></fieldset>
       <fieldset><legend>In a usual week, how long are you active enough to breathe harder?</legend><div class="chips" id="sActive"></div></fieldset>
+      <fieldset><legend>How long did you sleep last night?</legend><div class="chips" id="sSleep"></div></fieldset>
       <p class="small" id="sSkip">Skip any you'd rather not answer.</p>
       <p id="sAdult" class="msg" hidden>Grown-up needed here. Please read this with them, then tick the box yourself.</p>
       <p id="sTeen" class="small" hidden>In plain words: we keep your answers and how fast you tapped, to compare age groups. Not your name. You can delete it all later. If you're not sure, ask a parent first.</p>
@@ -280,7 +292,7 @@ fieldset{border:0;margin:0;padding:0}
     <a class="logo" href="https://www.attributedata.com/" target="_blank" rel="noopener" aria-label="Attribute Data website"><svg viewBox="0 0 295 63" aria-hidden="true"><use href="#ad"/></svg></a>
     <p>Before you blink is made by <a href="https://www.attributedata.com/" target="_blank" rel="noopener">Attribute Data</a>, a data and AI consultancy in Singapore. Directed by us, built with AI. Follow us on <a href="https://www.linkedin.com/company/6426797" target="_blank" rel="noopener">LinkedIn</a>.</p>
     <p class="small">How scoring works: ten different rounds, added up in milliseconds. A miss costs 1,000. Reacting in under 100 ms counts as a false start, <a href="https://pure.ul.ie/en/publications/sprint-start-regulation-in-athletics-a-critical-review/" target="_blank" rel="noopener">the same cut-off sprinters get</a>. A blink takes <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706" target="_blank" rel="noopener">roughly 100 to 400 ms</a>. Many screens only redraw every 16,667 microseconds, so nobody can honestly win by a single microsecond.</p>
-    <p class="small">What we keep: the name and time you add to the board, whatever you send in the two forms, and, if you join the study, your answers with your round times, attempt number, whether you tapped or clicked, screen speed and the date. The study is a game played on people's own phones, so treat its results as a clue and not proof. The best times, nicknames and random passes for everyone who plays on this device stay in this browser. The game has no analytics or ads.</p>
+    <p class="small">What we keep: the name and time you add to the board, whatever you send in the two forms, and, if you join the study, your answers, last night's sleep if you tell us, your round times, how the cat round was worded, the durian prices, attempt number, whether you tapped or clicked, screen speed and the date. The study is a game played on people's own phones, so treat its results as a clue and not proof. The best times, nicknames and random passes for everyone who plays on this device stay in this browser. The game has no analytics or ads.</p>
   </section>
 </main>
 
@@ -330,8 +342,8 @@ light:{l:'Green light',w:'Go on green',c:'#b7a5f5',
   draw(st){const a=LEAD+R(100,500),b=a+R(180,350),c=b+R(200,700);st.seq=[[a,1],[b,Math.random()<.5?0:1],[c,2]];return`<path d="M200 330V460" stroke="${I}" stroke-width="26"/><rect x="124" y="4" width="152" height="340" rx="40" fill="#3a2f52" ${S}/>${[68,174,280].map((y,i)=>`<circle id="l${i}" cx="200" cy="${y}" r="43" fill="#1d1330"/>`).join('')}<path d="M182 280h34m-14-15 15 15-15 15" fill="none" stroke="#3a2f52" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`},
   f(t,st){let l=0;for(const[a,b]of st.seq)if(t>=a)l=b;['#ff3b30','#ffc42e','#2fe06f'].forEach((c,i)=>set('#l'+i,'fill',i===l?c:'#1d1330'));if(l===2){st.s??=t;if(t-st.s>1100)miss('Beep beep')}},
   tap(t,st){if(st.s!=null)quick(t-st.s);else if(t>450)miss('Red card')}},
-cat:{l:'Not the cat',w:'Tap not the cat',c:'#ffe27a',n:2,
-  draw(st){st.o=Math.random()<.5?0:1;return[0,1].map(i=>`<g data-k="${i}"><rect x="${i*200-100*(1-i)}" y="40" width="300" height="320" fill="#fff" fill-opacity=".001"/>${i===st.o?duck(100+i*200,215,1.3,i?-1:1):cat(100+i*200,205)}</g>`).join('')},
+cat:{l:'Cat or duck',w:'Tap not the cat',c:'#ffe27a',n:2,
+  draw(st){st.x=Math.random()<.5?'not':'do';st.w=st.x==='not'?'Tap not the cat':'Tap the duck';st.o=Math.random()<.5?0:1;return[0,1].map(i=>`<g data-k="${i}"><rect x="${i*200-100*(1-i)}" y="40" width="300" height="320" fill="#fff" fill-opacity=".001"/>${i===st.o?duck(100+i*200,215,1.3,i?-1:1):cat(100+i*200,205)}</g>`).join('')},
   f(t){if(t>2200)miss('Meow')},
   tap(t,st,k){if(t<250||k==null||k==='key')return;+k===st.o?done(t):miss('That was the cat')}},
 pop:{l:'Bubbles',w:'Pop all three',c:'#4f8bff',n:3,
@@ -343,10 +355,11 @@ pop:{l:'Bubbles',w:'Pop all three',c:'#4f8bff',n:3,
 let order,i,st,g,live=false,t0,raf,log,timer,ac,target=0,best=0;
 try{best=+localStorage.getItem('byb-best')||0}catch{}
 const beep=(f,d=.09,type='triangle')=>{try{const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.16,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(v).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}};
-const show=id=>{for(const x of['start','game','end'])$(x).hidden=x!==id;scrollTo(0,0)};
+const show=id=>{for(const x of['start','nap','game','end'])$(x).hidden=x!==id;scrollTo(0,0)};
 const paint=c=>document.documentElement.style.setProperty('--bg',c);
 
 function begin(){
+  if(study&&!slept()){paint('#b7a5f5');show('nap');$('nChips').firstChild.focus({preventScroll:true});return}
   try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
   order=shuffle(Object.keys(G));i=-1;log=[];gaps=[];
   $('dots').innerHTML=order.map(()=>'<i></i>').join('');show('game');next();
@@ -354,7 +367,7 @@ function begin(){
 function next(){
   if(++i>=order.length)return finish();
   g=G[order[i]];st={v:1-i*.03};t0=null;paint(g.c);
-  $('word').textContent=g.w;$('sub').textContent='';s.innerHTML=g.draw(st);s.dataset.g=order[i];
+  s.innerHTML=g.draw(st);$('word').textContent=st.w||g.w;$('sub').textContent='';s.dataset.g=order[i];
   live=true;raf=requestAnimationFrame(tick);
 }
 function tick(now){if(!live)return;if(t0==null)t0=now;else gaps.push(now-prev);prev=now;g.f(now-t0,st);if(live)raf=requestAnimationFrame(tick)}
@@ -400,7 +413,7 @@ const API='https://qjfxvgbdyhhyfgcblmfe.supabase.co/rest/v1/rpc/',KEY='sb_publis
 const keep=(k,v)=>{try{return v===undefined?localStorage.getItem(k)||'':v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return''}};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 /* Several people can share one phone. Each player has their own set of passes; switching swaps the set and reloads. */
-const SET=['byb-id','byb-name','byb-best','byb-study','byb-runs','byb-seen','byb-nog'];
+const SET=['byb-id','byb-name','byb-best','byb-study','byb-runs','byb-seen','byb-nog','byb-sleep'];
 let crew;try{crew=JSON.parse(keep('byb-crew')||'null')}catch{}
 if(!crew?.all?.length)crew={at:0,all:[{label:'',set:{}}]};
 const label=(p,n)=>p.label||(n===crew.at?keep('byb-name'):p.set['byb-name'])||'Player '+(n+1);
@@ -471,7 +484,7 @@ $('show').onclick=()=>$('flex').scrollIntoView({behavior:matchMedia('(prefers-re
 /* The research, next to this run's numbers */
 function facts(){
   const avg=ks=>{const a=log.filter(r=>r.ok&&ks.includes(r.k)).map(r=>r.ms);return a.length?Math.round(a.reduce((x,y)=>x+y)/a.length):null};
-  const re=avg(['toast','mozzie','light']),pr=avg(['kopi','bus']),ca=avg(['cat']),du=log.find(r=>r.k==='durian'),held=log.filter(r=>r.k==='button').every(r=>r.ok);
+  const re=avg(['toast','mozzie','light']),pr=avg(['kopi','bus']),ca=avg(['cat']),cw=log.find(r=>r.k==='cat')?.x==='not',du=log.find(r=>r.k==='durian'),held=log.filter(r=>r.k==='button').every(r=>r.ok);
   const F=[
   [re?fmt(re)+' ms':'All missed','to react to toast, mozzie and light','Seeing it is only the start',
    `Your brain has to notice, decide and move your thumb. In a lab test of 1,469 adults, the average was 231 ms. Phones and screens add a delay of their own, so you're probably quicker than this says.`,
@@ -482,8 +495,8 @@ function facts(){
   [held?'You held':'You touched it','on the big red button','Doing nothing is work',
    `Researchers describe stopping as a race in your head between "go" and "stop". Whichever finishes first wins. ${held?'Your "stop" got there in time.':'Your "go" got there first.'}`,
    'Give "stop" a head start. Write the angry reply, then leave it in drafts until after lunch.','Verbruggen and others, 2019','https://doi.org/10.7554/eLife.46323'],
-  [ca?fmt(ca)+' ms':'You tapped the cat','to tap what was not the cat','"Not" makes people work harder',
-   'One explanation is that you think of the cat first, then turn away from it. Studies often find sentences with a "not" in them harder to process.',
+  [ca?fmt(ca)+' ms':'You tapped the cat',cw?'to tap what was not the cat':'to tap the duck','"Not" makes people work harder',
+   (cw?'':'You got the easier wording. Half of all runs say "Tap not the cat" instead, so we can compare the two. ')+'One explanation is that you think of the cat first, then turn away from it. Studies often find sentences with a "not" in them harder to process.',
    'Say what to do. "Tap the duck" is an easier instruction, and so is "reply by Friday" instead of "don\'t be late".','Dudschig and others, 2021','https://doi.org/10.1007/s10936-021-09804-0'],
   [du?.ok?fmt(du.ms)+' ms':'You overpaid',`to choose between $${du?.x[0]} and $${du?.x[1]}`,'Close numbers slow people down',
    `In a classic experiment, people took longer to pick the bigger number when the two were close together. Yours were $${du?.x[1]-du?.x[0]} apart.`,
@@ -502,13 +515,14 @@ let study=keep('byb-study'),runs=+keep('byb-runs')||(keep('byb-best')?1:0),input
 const chips=(id,a)=>{$(id).innerHTML=a.map(t=>`<label><input type="radio" name="${id}" value="${t}">${t==='Studying'?'School or studying':t}</label>`).join('')};
 const AGE=['Under 10','10 to 12','13 to 17','18 to 24','25 to 34','35 to 44','45 to 54','55 to 64','65 and over'];
 const WORK=['Desk or computer','On my feet or with my hands','Driving or machinery','Caring, teaching or serving','Studying','Retired or not working'];
+const SLEEP=['Under 5 hours','5 to 6 hours','7 to 8 hours','9 hours or more'];
 const GENDER=['Female','Male','Another gender'];
 const ACTIVE=['Hardly at all','Under 1 hour','1 to 2.5 hours','Over 2.5 hours'];
 /* Under 13, a parent or guardian has to agree. From 13, players can agree for themselves. */
 const YOUNG=['Under 10','10 to 12'],consent=()=>{const a=document.querySelector('#sAge input:checked')?.value,use='to study reaction time and share group results.';
   $('sText').textContent=YOUNG.includes(a)?`I'm this player's parent or guardian. Attribute Data may use these answers and their game times, from this run and their later ones on this device, ${use}`:`${!a||a==='13 to 17'?"I'm 13 or over. ":''}Attribute Data may use my answers and game times, from this run and my later ones on this device, ${use}`;
   $('sTeen').hidden=a!=='13 to 17';$('sAdult').hidden=!YOUNG.includes(a)};
-chips('sAge',AGE);$('sAge').addEventListener('change',()=>{$('sOk').checked=false;consent()});$('sForm').addEventListener('reset',()=>setTimeout(consent));consent();chips('sWork',WORK);chips('sActive',ACTIVE);chips('sGender',GENDER);
+chips('sAge',AGE);$('sAge').addEventListener('change',()=>{$('sOk').checked=false;consent()});$('sForm').addEventListener('reset',()=>setTimeout(consent));consent();chips('sWork',WORK);chips('sActive',ACTIVE);chips('sGender',GENDER);chips('sSleep',SLEEP);
 const hz=()=>{const g=[...gaps].sort((a,b)=>a-b),m=g[g.length>>1];return m?Math.min(400,Math.max(20,Math.round(1000/m))):null};
 /* The study dashboard. Group numbers arrive only once ten people are behind them. */
 const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e},ppl=n=>`${fmt(n)} ${n===1?'person':'people'}`,day=d=>new Date(d+'T00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'});
@@ -531,8 +545,8 @@ function line(pts,color,name){
   return[s,say,all];
 }
 function groupsCard(d){
-  const box=el('div'),tabs=el('div','tabs'),N={age:'Age',gender:'Gender',work:'Work',active:'Exercise'};
-  const draw=()=>{const order={age:AGE,gender:GENDER,work:WORK,active:ACTIVE}[tab],g=order.map(l=>d.groups.find(x=>x.dim===tab&&x.label===l)||{label:l,n:0,ms:null}),top=Math.max(1,...g.map(x=>x.ms||0));
+  const box=el('div'),tabs=el('div','tabs'),N={age:'Age',gender:'Gender',work:'Work',active:'Exercise',sleep:'Sleep'};
+  const draw=()=>{const order={age:AGE,gender:GENDER,work:WORK,active:ACTIVE,sleep:SLEEP}[tab],g=order.map(l=>d.groups.find(x=>x.dim===tab&&x.label===l)||{label:l,n:0,ms:null}),top=Math.max(1,...g.map(x=>x.ms||0));
     box.replaceChildren(...g.map(x=>{const mine=d.me[tab]===x.label,b=el('div'),r=el('div','bar'+(x.ms==null?' no':mine?' y':''),el('span','',(x.label==='Studying'?'School or studying':x.label)+(mine?' (your group)':'')),el('span','',x.ms==null?(tab==='gender'?'opens at ten people':`${x.n} of 10 people`):fmt(x.ms)+' ms'),b);if(x.ms==null)b.style.setProperty('--w',(tab==='gender'?0:x.n*10)+'%');else b.style.width=pct(x.ms,top);return r}));
     for(const b of tabs.children)b.setAttribute('aria-pressed',b.value===tab)};
   for(const k in N){const b=el('button','',N[k]);b.type='button';b.value=k;b.onclick=()=>{tab=k;draw()};tabs.append(b)}
@@ -582,13 +596,16 @@ const loadDash=async()=>{const d=await rpc('blink_dashboard',{p_study:study});d.
 async function lab(){$('end').classList.add('lab');$('sForm').hidden=$('sIntro').hidden=true;$('sHead').textContent='How you compare';$('sMsg').textContent='Fetching the latest…';paint('#b7a5f5');show('end');
   try{const d=await rpc('blink_dashboard',{p_study:study});if(d.in)drawDash(d);else{study='';keep('byb-study',null);home()}}catch(e){$('sMsg').textContent=why(e,{})}}
 $('lab').onclick=lab;$('labHome').onclick=()=>home();
-const addRun=(o={})=>rpc('blink_study',{p_study:study,p_age:o.age||'',p_work:o.work||'',p_active:o.active||'',p_consent:o.consent||'',p_attempt:Math.min(runs,10000),p_keys:log.map(r=>r.k),p_ms:log.map(r=>r.ms),p_input:input,p_hz:hz(),p_gender:o.gender||''});
+/* People in the study are asked about last night's sleep once a day, before that day's first run. */
+const slept=()=>{try{const x=JSON.parse(keep('byb-sleep'));return x.on===today()?x:null}catch{return null}},sleep=v=>keep('byb-sleep',JSON.stringify({on:today(),v}));
+$('nChips').replaceChildren(...[...SLEEP,'Skip'].map(t=>{const b=el('button',t==='Skip'?'alt':'',t);b.type='button';b.onclick=()=>{sleep(t==='Skip'?'':t);begin()};return b}));
+const addRun=(o={})=>rpc('blink_study',{p_study:study,p_age:o.age||'',p_work:o.work||'',p_active:o.active||'',p_consent:o.consent||'',p_attempt:Math.min(runs,10000),p_keys:log.map(r=>r.k),p_ms:log.map(r=>r.ms),p_input:input,p_hz:hz(),p_gender:o.gender||'',p_wording:log.find(r=>r.k==='cat')?.x,p_low:log.find(r=>r.k==='durian')?.x?.[0],p_high:log.find(r=>r.k==='durian')?.x?.[1],p_sleep:o.sleep||slept()?.v||''});
 async function refreshStudy(){try{let d=await rpc('blink_findings',{p_study:study||null});if(d.in){await addRun();await loadDash()}else drawStudy(d)}catch(e){$('sMsg').textContent=''}}
-$('sForm').onsubmit=e=>{e.preventDefault();const v=i=>document.querySelector(`#${i} input:checked`)?.value||'',o={age:v('sAge'),work:v('sWork'),active:v('sActive'),gender:v('sGender'),consent:$('sText').textContent};
+$('sForm').onsubmit=e=>{e.preventDefault();const v=i=>document.querySelector(`#${i} input:checked`)?.value||'',o={age:v('sAge'),work:v('sWork'),active:v('sActive'),gender:v('sGender'),sleep:v('sSleep'),consent:$('sText').textContent};
   if(!o.age&&!o.work&&!o.active&&!o.gender){$('sMsg').textContent='Answer at least one, so we have something to compare.';return}
   if(!study)study=uuid();
-  busy(e.target,'sMsg',async()=>{try{await addRun(o);keep('byb-study',study);if(!o.gender)keep('byb-nog','1');e.target.reset();await loadDash();$('study').scrollIntoView()}catch(x){$('sMsg').textContent=why(x,{run:"That run couldn't be checked. Play another and try again."})}})};
-$('sOff').onclick=async()=>{try{const d=await rpc('blink_study_leave',{p_study:study});study='';keep('byb-study',null);keep('byb-seen',null);keep('byb-nog',null);if($('end').classList.contains('lab')){home();return}drawStudy(d);$('sMsg').textContent='Removed. Thank you for taking part.'}catch(e){$('sMsg').textContent=why(e,{})}};
+  busy(e.target,'sMsg',async()=>{try{await addRun(o);keep('byb-study',study);if(!o.gender)keep('byb-nog','1');sleep(o.sleep);e.target.reset();await loadDash();$('study').scrollIntoView()}catch(x){$('sMsg').textContent=why(x,{run:"That run couldn't be checked. Play another and try again."})}})};
+$('sOff').onclick=async()=>{try{const d=await rpc('blink_study_leave',{p_study:study});study='';keep('byb-study',null);keep('byb-seen',null);keep('byb-nog',null);keep('byb-sleep',null);if($('end').classList.contains('lab')){home();return}drawStudy(d);$('sMsg').textContent='Removed. Thank you for taking part.'}catch(e){$('sMsg').textContent=why(e,{})}};
 
 $('fForm').onsubmit=e=>{e.preventDefault();const r=e.target.querySelector('input:checked')?.value||'',t=$('fText').value.trim();
   if(!r&&!t){$('fMsg').textContent='Pick one, or write a few words.';return}
