@@ -1,6 +1,6 @@
 # Before you blink
 
-Ten tiny games in about 20 seconds. Do what it says, fast. Lowest time wins.
+Ten tiny games in about 20 seconds, and a small open study on how people react. Not a competition.
 
 Play: https://attributedata.github.io/before-you-blink/
 
@@ -14,6 +14,7 @@ Play: https://attributedata.github.io/before-you-blink/
 - `gender` counts stay hidden below ten, unlike the other groups.
 - Half of all runs say "Tap not the cat" and half say "Tap the duck" (`cat_wording`), chosen at random. `price_gap` holds the durian gap.
 - People in the study are asked about last night's sleep once a day.
+- The study's method, data columns and analysis script are in `study/`. Raise `VERSION` in `index.html` whenever instructions, pictures, timing or scoring change.
 - Several people can share a device: "Someone else playing?" on the start screen gives each player their own passes.
 - Under 13, the study needs a parent or guardian's tick, and the database checks for it.
 - The board adds up each total itself from the ten rounds, so a bare made-up total is refused. Someone determined could still fake ten believable rounds; hide those with `update private.blink_scores set hidden = true where name = 'Exact Name';`.
