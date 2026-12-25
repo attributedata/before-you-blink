@@ -1,8 +1,10 @@
 // For each "build us a game" enquiry from Before you blink: tells the team, and thanks the person.
 // Called by the database with an enquiry's id. The id can't be guessed and each email sends once,
 // so calling this address from outside does nothing. Uses the project's MAILGUN_API_KEY secret.
+import { esc, plain, thanks, US } from "./thanks.ts";
+
 type Entry = { team: string[]; name: string; company?: string | null; phone?: string | null; email?: string | null; topics?: string[]; note?: string | null };
-type Mail = { to: string; reply: string; subject: string; text: string; html?: string };
+type Mail = { to: string; cc?: string; reply: string; subject: string; text: string; html?: string };
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const rpc = (fn: string, body: unknown) =>
@@ -11,10 +13,6 @@ const rpc = (fn: string, body: unknown) =>
     headers: { apikey: env("SUPABASE_SERVICE_ROLE_KEY"), Authorization: `Bearer ${env("SUPABASE_SERVICE_ROLE_KEY")}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-const US = "contactus@attributedata.com";
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-// Strangers type into this form, so web links are not passed on as links.
-const plain = (s: string) => s.replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[link removed]").replace(/([a-z0-9-])\.([a-z]{2,})/gi, "$1.\u200b$2");
 
 function forTeam(e: Entry): Mail {
   const who = plain(e.name) + (e.company ? `, ${plain(e.company)}` : "");
@@ -26,22 +24,6 @@ function forTeam(e: Entry): Mail {
   return { to: e.team.join(", "), reply: e.email ?? US, subject: `New game enquiry: ${who}`, text, html };
 }
 
-// Plain text on purpose, so it reads like a note from a person.
-const forThem = (e: Entry): Mail => ({
-  to: e.email!, reply: US, subject: "Thank you for saying hello",
-  text: `Hi ${plain(e.name).trim()},
-
-Thank you for saying hello, and for playing Before you blink. We'll read what you sent and get back to you.
-
-Meanwhile, if there's anything you'd like to add, just reply to this email. An example you like, a date you're working towards, half an idea. It all helps.
-
-Talk soon,
-The team at Attribute Data
-
-P.S. If you didn't write to us, someone may have typed your address by mistake. Tell us and we'll remove it.
-`,
-});
-
 async function send(m: Mail) {
   let res = new Response("no domain", { status: 599 });
   for (const domain of env("MAILGUN_DOMAIN") ? [env("MAILGUN_DOMAIN")] : ["mg.attributedata.com", "attributedata.com"]) {
@@ -49,6 +31,7 @@ async function send(m: Mail) {
     const fields = { from: `Attribute Data <${US}>`, to: m.to, "h:Reply-To": m.reply, subject: m.subject.replace(/[\r\n]+/g, " ").slice(0, 150), text: m.text, "o:tracking": "no" };
     for (const [k, v] of Object.entries(fields)) body.set(k, v);
     if (m.html) body.set("html", m.html);
+    if (m.cc) body.set("cc", m.cc);
     res = await fetch(`https://api.mailgun.net/v3/${domain}/messages`, {
       method: "POST", headers: { Authorization: `Basic ${btoa(`api:${env("MAILGUN_API_KEY")}`)}` }, body, signal: AbortSignal.timeout(10000),
     }).catch((x) => new Response(String(x), { status: 599 }));
@@ -77,7 +60,7 @@ Deno.serve(async (req) => {
   if (!env("MAILGUN_API_KEY")) return new Response("email is not set up", { status: 503 });
   const [team, person] = await Promise.all([
     job(id, "blink_claim", "blink_release", forTeam),
-    job(id, "blink_claim_thanks", "blink_release_thanks", forThem),
+    job(id, "blink_claim_thanks", "blink_release_thanks", (e) => thanks({ ...e, email: e.email! })),
   ]);
   const all = [team, person];
   return new Response(`team: ${team}, person: ${person}`, { status: all.includes("not sent") ? 502 : all.includes("sent") ? 200 : 404 });
