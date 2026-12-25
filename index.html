@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before you blink</title>
+<meta name="claude:search" content="A rapid-fire reaction game of ten tiny rounds, each over in a second or two: grab the toast, swat the mozzie, stop the bus, don't touch the button. Every tap is timed in milliseconds and the lowest total wins. Bright flat cartoon colours that change every round. Also: microgame, split-second game, reaction time test, one-button party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ten tiny games in about 20 seconds. Lowest time wins.">
+<meta property="og:title" content="Before you blink">
+<meta property="og:description" content="Ten tiny games in about 20 seconds. Lowest time wins.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://joannateo.github.io/before-you-blink/">
+<meta property="og:image" content="https://joannateo.github.io/before-you-blink/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Bowlby One";src:url(bowlby.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light;--ink:#1d1330;--bg:#ff6a3d;--big:"Bowlby One","Arial Black",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2,.num{font-family:var(--big);font-weight:400;line-height:1.05}
+[hidden]{display:none!important}
+button{font:800 18px/1.2 Figtree,system-ui,sans-serif;min-height:56px;padding:14px 28px;border:0;border-radius:16px;background:var(--ink);color:#fff;cursor:pointer;touch-action:manipulation}
+button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#start{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 20px;text-align:center}
+#start h1{font-size:clamp(38px,11vw,52px);max-width:9em}
+#start svg{width:min(88vw,460px,58vh);height:auto}
+#start p{max-width:26em}
+#lid{animation:lid 3.4s infinite}
+@keyframes lid{0%,90%,100%{transform:translateY(-215px)}95%{transform:translateY(0)}}
+#target{font-weight:800;background:#fff;border-radius:12px;padding:8px 16px}
+</style>
+<main id="start">
+  <svg viewBox="0 0 400 230" aria-hidden="true">
+    <defs><clipPath id="e"><path d="M12 118Q200-72 388 118Q200 300 12 118Z"/></clipPath></defs>
+    <path d="M60 52 36 18M120 22 106-6M200 10V-20M280 22 294-6M340 52 364 18" stroke="#1d1330" stroke-width="12" stroke-linecap="round" transform="translate(0 14)"/>
+    <g clip-path="url(#e)"><path fill="#fff" d="M0 0h400v230H0z"/><path fill="#ffd9c9" d="M0 0h400v62Q200 0 0 74z"/>
+      <circle cx="200" cy="118" r="78" fill="#12a59b"/><path d="M200 40a78 78 0 0 1 0 156 96 96 0 0 0 0-156z" fill="#0b7f7c"/><circle cx="200" cy="118" r="40" fill="#1d1330"/><circle cx="176" cy="90" r="17" fill="#fff"/><circle cx="222" cy="142" r="7" fill="#fff"/>
+      <g id="lid" style="transform:translateY(-215px)"><path fill="#d94a22" d="M0-20h400v230Q200 262 0 210z"/></g></g>
+    <path d="M12 118Q200-72 388 118Q200 300 12 118Z" fill="none" stroke="#1d1330" stroke-width="12" stroke-linejoin="round"/>
+  </svg>
+  <h1>Before you blink</h1>
+  <p id="target" hidden></p>
+  <p>Ten tiny games in about 20 seconds. Do what it says, fast. Lowest time wins.</p>
+  <button id="play">Go</button>
+  <p id="best" hidden></p>
+</main>
+
+<style>
+#game{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:18px 16px 20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:hidden}
+#word{font-size:clamp(34px,10.5vw,60px);text-align:center;min-height:2.15em;display:flex;align-items:center;margin-top:14px;max-width:11em}
+#game svg{flex:1;min-height:0;width:100%;max-width:760px;overflow:visible}
+#sub{font-weight:800;font-size:20px;min-height:1.5em;text-align:center}
+#dots{display:flex;gap:7px;width:min(100%,420px)}
+#dots i{flex:1;height:9px;border-radius:9px;background:#1d133033}
+#dots i.on{background:var(--ink)}
+</style>
+<section id="game" hidden aria-label="Game">
+  <div id="dots"></div>
+  <h2 id="word" aria-live="assertive"></h2>
+  <svg id="s" viewBox="0 0 400 400"></svg>
+  <p id="sub"></p>
+</section>
+
+<style>
+#end{min-height:100%;max-width:620px;margin:auto;padding:30px 20px 36px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+#end .num{font-size:clamp(58px,19vw,112px)}
+#end .num small{font-size:.36em}
+#micro{font-weight:800;font-size:19px}
+#rows{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+#rows li{display:grid;grid-template-columns:8.6em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px;font-weight:700}
+#rows b{display:block;height:15px;border-radius:5px;background:var(--ink);min-width:3px}
+#rows .bad b{background:#d5210f}
+#rows span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:12px}.acts button{flex:1 1 200px}
+#note{font-size:14px}
+</style>
+<section id="end" hidden>
+  <h2 id="verdict" style="font-size:30px"></h2>
+  <p class="num"><span id="total"></span> <small>ms</small></p>
+  <p id="micro"></p>
+  <ul id="rows"></ul>
+  <div class="acts"><button id="again">Again</button><button id="copy" class="alt">Send my challenge</button></div>
+  <p id="said" role="status"></p>
+  <p id="note">A miss costs 1,000 ms. A blink takes roughly 100 to 400 ms. Most screens only redraw every 16,667 microseconds, so nobody can honestly win by a single microsecond.</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],fmt=n=>Math.round(n).toLocaleString('en-SG');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const I='#1d1330',S=`stroke="${I}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`,MISS=1000,LEAD=700;
+const s=$('s'),q=x=>s.querySelector(x),set=(x,k,v)=>q(x).setAttribute(k,v);
+
+const duck=(x,y,z=1,f=1)=>`<g transform="translate(${x} ${y}) scale(${z*f} ${z})"><path d="M-58 4Q-40 50 6 48 56 46 54 6 52-10 38-14 48-28 40-46 28-66 6-58-14-48-8-22-20-6-58 4Z" fill="#ffd22e" ${S}/><path d="M40-46l28 10-26 12z" fill="#ff7a1f" ${S}/><circle cx="22" cy="-40" r="6" fill="${I}"/><path d="M-22 12Q0 38 24 10" fill="none" ${S}/></g>`;
+const cat=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-58-10-54-70-22-48Q0-54 22-48L54-70 58-10Q62 52 0 54-62 52-58-10Z" fill="#8b7bd8" ${S}/><circle cx="-22" cy="-8" r="8" fill="${I}"/><circle cx="22" cy="-8" r="8" fill="${I}"/><path d="M-8 10H8L0 19ZM0 19Q-10 32-18 24M0 19Q10 32 18 24M-40 12-74 6M-40 22-72 28M40 12 74 6M40 22 72 28" fill="${I}" fill-opacity=".001" ${S}/></g>`;
+
+/* Each game: w = instruction, c = background, draw(st) = picture, f(t,st) = each frame, tap(t,st,key) = on tap. t is ms since the round appeared. */
+const G={
+toast:{l:'Toast',w:'Grab the toast',c:'#ffc42e',
+  draw(st){st.on=LEAD+R(300,1300);return`<g id="t"><path d="M122 205V130q-16-34 22-38h36q38 4 22 38v75z" fill="#c9762b" ${S}/><path d="M204 205V130q-16-34 22-38h36q38 4 22 38v75z" fill="#e39a46" ${S}/></g><rect x="70" y="190" width="260" height="170" rx="36" fill="#e8f3f5" ${S}/><path d="M290 194q36 0 36 36v94q0 32-34 33z" fill="#a9c5cc"/><path d="M98 218H270" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M96 362v14M304 362v14" ${S}/><circle cx="130" cy="312" r="16" fill="#ff5a36" ${S}/><path d="M330 240h24" ${S}/>`},
+  f(t,st){if(t>=st.on){st.s??=t;const k=Math.min(1,(t-st.s)/90);set('#t','transform',`translate(0 ${100-k*165})`);if(t-st.s>1000)miss('It went cold')}else set('#t','transform',`translate(${t>LEAD?Math.sin(t/14)*1.5:0} 100)`)},
+  tap(t,st){st.s!=null?done(t-st.s):miss('Too early')}},
+kopi:{l:'Kopi',w:'Stop at the line',c:'#5fc9e8',
+  draw(st){st.T=LEAD+R(900,1500)*st.v;return`<path id="p" d="M200-60V350" stroke="#7a3b16" stroke-width="18"/><path d="M112 110H288L268 368H132Z" fill="#fff" fill-opacity=".55"/><clipPath id="g"><path d="M112 110H288L268 368H132Z"/></clipPath><g clip-path="url(#g)"><rect id="k" x="100" y="368" width="200" height="300" fill="#7a3b16"/></g><path d="M112 110H288L268 368H132Z" fill="none" ${S}/><path d="M286 150q58 0 50 58-8 52-60 50" fill="none" ${S}/><path d="M100 170H300" stroke="#ff3b1f" stroke-width="8" stroke-dasharray="16 10"/>`},
+  f(t,st){const k=Math.max(0,t-LEAD+0)/(st.T-LEAD);set('#k','y',368-198*k);set('#p','visibility',t>LEAD?'visible':'hidden');if(t>st.T+420)miss('Kopi everywhere')},
+  tap(t,st){t>LEAD?done(Math.abs(t-st.T),t<st.T?'early':'late'):0}},
+mozzie:{l:'Mozzie',w:'Swat the mozzie',c:'#8fd14a',
+  draw(st){st.on=LEAD+R(100,900);st.x=R(70,330);st.y=R(70,330);return`<g id="m" visibility="hidden"><circle r="62" data-k="hit" fill="#fff" fill-opacity=".001"/><g pointer-events="none"><path d="M-4-8Q-50-60-38-8ZM4-8Q50-60 38-8Z" fill="#fff" ${S}/><path d="M-14 6-40 34M-6 14-18 46M14 6 40 34M6 14 18 46" ${S} fill="none"/><ellipse cy="6" rx="13" ry="26" fill="${I}"/><circle cy="-20" r="11" fill="${I}"/><path d="M0-28V-50" ${S}/><circle cx="-5" cy="-22" r="3.5" fill="#fff"/><circle cx="5" cy="-22" r="3.5" fill="#fff"/></g></g>`},
+  f(t,st){if(t>=st.on){st.s??=t;const u=t-st.s;set('#m','transform',`translate(${st.x+Math.sin(u/90)*9} ${st.y+Math.cos(u/70)*7})`);set('#m','visibility','visible');if(u>1500)miss('Bitten')}},
+  tap(t,st,k){if(st.s==null)return t>LEAD?miss('Too early'):0;if(k==='hit'||k==='key')done(t-st.s)}},
+button:{l:'Red button',w:"Don't touch it",c:'#f7a8c8',
+  draw(){return`<g id="b"><ellipse cx="200" cy="296" rx="150" ry="58" fill="#fff" ${S}/><path d="M50 296v32q0 56 150 58 150-2 150-58v-32q-10 56-150 58-140-2-150-58z" fill="#d9d2e6" ${S}/><path d="M96 284V214q0-70 104-70t104 70v70q-6 42-104 44-98-2-104-44z" fill="#f0321c" ${S}/><path d="M262 160q34 16 36 54v70q-4 26-40 36z" fill="#b81a0c"/><path d="M128 214q4-36 48-42" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></g><text id="y" x="200" y="96" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="30" fill="${I}"></text>`},
+  f(t,st){q('#y').textContent=t<LEAD+300?'':t<LEAD+950?'It looks fun, though':'Nobody is watching';set('#b','transform',t>LEAD+300?`translate(${Math.sin(t/40)*3} 0)`:'');if(t>LEAD+1700)done(0)},
+  tap(t){if(t>450)miss('You touched it')}},
+ducks:{l:'Odd duck',w:'Odd duck out',c:'#38b6b0',n:6,
+  draw(st){st.o=Math.random()*6|0;const f=pick([1,-1]);return[0,1,2,3,4,5].map(i=>{const x=75+i%3*125,y=125+(i/3|0)*165;return`<g data-k="${i}"><rect x="${x-62}" y="${y-82}" width="124" height="160" fill="#fff" fill-opacity=".001"/>${duck(x,y,.86,i===st.o?-f:f)}</g>`}).join('')},
+  f(t,st){st.s??=0;if(t>3000)miss('Quack')},
+  tap(t,st,k){if(t<250||k==null||k==='key')return;+k===st.o?done(t):miss('Wrong duck')}},
+bus:{l:'Bus',w:'Stop it in the box',c:'#ff8552',
+  draw(st){st.T=LEAD+R(750,1250)*st.v;return`<path d="M-600 268H1000V400H-600Z" fill="#4b4160"/><rect x="92" y="284" width="216" height="74" fill="none" stroke="#ffd22e" stroke-width="9"/><path d="M340 268V110" ${S}/><rect x="308" y="70" width="64" height="58" rx="10" fill="#fff" ${S}/><path d="M322 88h36v20h-36z" fill="${I}"/><g id="b"><rect x="-104" y="-130" width="208" height="124" rx="18" fill="#e3263a" ${S}/><path d="M-100-52H100V-24q0 14-14 14H-86q-14 0-14-14z" fill="#a9142a"/><path d="M-86-112h42v42h-42zM-32-112h42v42h-42zM22-112h30v42H22zM64-112h34v52H64z" fill="#c9f0ff" ${S}/><circle cx="-56" cy="-4" r="21" fill="${I}"/><circle cx="56" cy="-4" r="21" fill="${I}"/><circle cx="-56" cy="-4" r="8" fill="#fff"/><circle cx="56" cy="-4" r="8" fill="#fff"/></g>`},
+  f(t,st){set('#b','transform',`translate(${200+(t-st.T)*.46} 326)`);if(t>st.T+480)miss('Missed your bus')},
+  tap(t,st){if(t>LEAD-200)done(Math.abs(t-st.T),t<st.T?'early':'late')}},
+light:{l:'Green light',w:'Go on green',c:'#b7a5f5',
+  draw(st){const a=LEAD+R(100,500),b=a+R(180,350),c=b+R(200,700);st.seq=[[a,1],[b,Math.random()<.5?0:1],[c,2]];return`<path d="M200 330V460" stroke="${I}" stroke-width="26"/><rect x="124" y="4" width="152" height="340" rx="40" fill="#3a2f52" ${S}/>${[68,174,280].map((y,i)=>`<circle id="l${i}" cx="200" cy="${y}" r="43" fill="#1d1330"/>`).join('')}<path d="M182 280h34m-14-15 15 15-15 15" fill="none" stroke="#3a2f52" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`},
+  f(t,st){let l=0;for(const[a,b]of st.seq)if(t>=a)l=b;['#ff3b30','#ffc42e','#2fe06f'].forEach((c,i)=>set('#l'+i,'fill',i===l?c:'#1d1330'));if(l===2){st.s??=t;if(t-st.s>1100)miss('Beep beep')}},
+  tap(t,st){if(st.s!=null)done(t-st.s);else if(t>450)miss('Red card')}},
+cat:{l:'Not the cat',w:'Tap not the cat',c:'#ffe27a',n:2,
+  draw(st){st.o=Math.random()<.5?0:1;return[0,1].map(i=>`<g data-k="${i}"><rect x="${i*200-100*(1-i)}" y="40" width="300" height="320" fill="#fff" fill-opacity=".001"/>${i===st.o?duck(100+i*200,215,1.3,i?-1:1):cat(100+i*200,205)}</g>`).join('')},
+  f(t){if(t>2200)miss('Meow')},
+  tap(t,st,k){if(t<250||k==null||k==='key')return;+k===st.o?done(t):miss('That was the cat')}},
+pop:{l:'Bubbles',w:'Pop all three',c:'#4f8bff',n:3,
+  draw(st){st.left=3;const p=shuffle([[80,90],[300,80],[195,205],[85,320],[310,315]]).slice(0,3);return p.map(([x,y],i)=>`<g data-k="${i}" transform="translate(${x} ${y})"><circle r="60" fill="#d8f4ff" fill-opacity=".75" ${S}/><path d="M-34-12q6-22 28-26" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g>`).join('')},
+  f(t){if(t>3000)miss('They floated off')},
+  tap(t,st,k){if(t<250||k==null)return;const el=k==='key'?q('[data-k]'):q(`[data-k="${k}"]`);if(!el)return;el.remove();beep(500+st.left*120,.05);if(!--st.left)done(t)}}
+};
+
+let order,i,st,g,live=false,t0,raf,log,timer,ac,target=0,best=0;
+try{best=+localStorage.getItem('byb-best')||0}catch{}
+const beep=(f,d=.09,type='triangle')=>{try{const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.16,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(v).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}};
+const show=id=>{for(const x of['start','game','end'])$(x).hidden=x!==id;scrollTo(0,0)};
+const paint=c=>document.documentElement.style.setProperty('--bg',c);
+
+function begin(){
+  try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  const all=shuffle(Object.keys(G)),extra=pick(all.slice(0,6));
+  order=[...all,extra];i=-1;log=[];
+  $('dots').innerHTML=order.map(()=>'<i></i>').join('');show('game');next();
+}
+function next(){
+  if(++i>=order.length)return finish();
+  g=G[order[i]];st={v:1-i*.03};t0=null;paint(g.c);
+  $('word').textContent=g.w;$('sub').textContent='';s.innerHTML=g.draw(st);s.dataset.g=order[i];
+  live=true;raf=requestAnimationFrame(tick);
+}
+function tick(now){if(!live)return;t0??=now;g.f(now-t0,st);if(live)raf=requestAnimationFrame(tick)}
+function settle(ms,big,small,ok){
+  if(!live)return;live=false;cancelAnimationFrame(raf);log.push({k:order[i],ms,ok});
+  $('dots').children[i].className='on';$('word').textContent=big;$('sub').textContent=small;
+  ok?beep(ms<250?880:660):beep(150,.2,'square');if(!ok)try{navigator.vibrate?.(60)}catch{}
+  timer=setTimeout(next,ok?620:850);
+}
+function done(ms,how=''){ms=Math.max(0,Math.min(MISS,Math.round(ms)));settle(ms,ms===0?(order[i]==='button'?'Well held':'Perfect'):fmt(ms)+' ms',how&&ms?'too '+how:'',true)}
+function miss(m){settle(MISS,m,'+1,000 ms',false)}
+function finish(){
+  const sum=log.reduce((a,r)=>a+r.ms,0),avg=sum/log.length,bad=log.filter(r=>!r.ok).length,rec=!best||sum<best;
+  if(rec){best=sum;try{localStorage.setItem('byb-best',sum)}catch{}}
+  $('verdict').textContent=target?(sum<target?`Beat it by ${fmt(target-sum)} ms`:sum===target?'A dead heat':`${fmt(sum-target)} ms short`):rec?'Your best yet':bad>3?'Chaos. Go again?':avg<350?'Faster than a slow blink':'Your eyelids won';
+  $('total').textContent=fmt(sum);
+  $('micro').textContent=`That's ${fmt(sum*1000)} microseconds.`+(rec?'':` Your best is ${fmt(best)} ms.`);
+  $('rows').innerHTML=log.map(r=>`<li class="${r.ok?'':'bad'}"><span>${G[r.k].l}</span><span><b style="width:${r.ms/10}%"></b></span><span>${r.ok?fmt(r.ms)+' ms':'miss'}</span></li>`).join('');
+  $('said').textContent='';paint('#ffc42e');show('end');end=sum;
+  for(const b of['again','copy']){$(b).disabled=true}
+  setTimeout(()=>{$('again').disabled=$('copy').disabled=false;$('again').focus({preventScroll:true})},450);
+}
+let end=0;
+const SITE=location.hostname.endsWith('.github.io')?location.origin+location.pathname:''; // on GitHub Pages the challenge carries its own link
+function home(){
+  live=false;clearTimeout(timer);cancelAnimationFrame(raf);paint('#ff6a3d');show('start');
+  $('best').hidden=!best;$('best').textContent=`Your best: ${fmt(best)} ms`;
+}
+function readTarget(){const m=/^#beat-(\d{1,5})$/.exec(location.hash);target=m?+m[1]:0;$('target').hidden=!target;$('target').textContent=`Time to beat: ${fmt(target)} ms`}
+
+const tap=(ts,k)=>{if(live&&t0!=null)g.tap(Math.max(0,ts-t0),st,k)};
+$('game').addEventListener('pointerdown',e=>{e.preventDefault();if(e.isPrimary===false&&g?.n!==3)return;tap(e.timeStamp,e.target.closest?.('[data-k]')?.dataset.k)});
+$('game').addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if($('game').hidden||e.repeat)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();tap(e.timeStamp,'key')}
+  else if(g.n===2&&/^Arrow(Left|Right)$/.test(e.key))tap(e.timeStamp,e.key==='ArrowLeft'?'0':'1');
+  else if(g.n&&+e.key>=1&&+e.key<=g.n)tap(e.timeStamp,String(e.key-1))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('game').hidden)home()});
+$('play').onclick=$('again').onclick=begin;
+$('copy').onclick=async()=>{
+  try{history.replaceState(null,'','#beat-'+end)}catch{}
+  const m=`I got ${fmt(end)} ms in Before you blink. Ten tiny games, 20 seconds. Beat that.`+(SITE?` ${SITE}#beat-${end}`:'');
+  if(SITE&&navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:m});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(m);$('said').textContent=SITE?'Copied. Now paste it to someone.':'Copied. Paste it with the link to the game.'}catch{$('said').textContent=m}
+};
+addEventListener('hashchange',readTarget);readTarget();home();
+}
+</script>
+</body>
+</html>
