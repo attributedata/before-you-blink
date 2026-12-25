@@ -410,7 +410,7 @@ $('fForm').onsubmit=e=>{e.preventDefault();const r=e.target.querySelector('input
 $('topics').innerHTML=['Thanking clients','A team event','Training that sticks','A launch or campaign','Not sure yet'].map(t=>`<label><input type="checkbox" value="${t}">${t}</label>`).join('');
 $('bForm').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim();
   if(!v('bMail')&&!v('bTel')){$('bMsg').textContent='Leave an email or a mobile number so we can reply.';return}
-  busy(e.target,'bMsg',async()=>{try{await rpc('blink_enquire',{p_name:v('bName'),p_company:v('bCo'),p_phone:v('bTel'),p_email:v('bMail'),p_topics:[...document.querySelectorAll('#topics input:checked')].map(x=>x.value),p_note:v('bNote'),p_consent:$('bText').textContent});e.target.reset();$('bMsg').textContent="Got it, thank you. We'll be in touch."}
+  busy(e.target,'bMsg',async()=>{try{await rpc('blink_enquire',{p_name:v('bName'),p_company:v('bCo'),p_phone:v('bTel'),p_email:v('bMail'),p_topics:[...document.querySelectorAll('#topics input:checked')].map(x=>x.value),p_note:v('bNote'),p_consent:$('bText').textContent});const mail=v('bMail');e.target.reset();$('bMsg').textContent=mail?'Thank you for saying hello. Look out for a short email from us.':"Thank you for saying hello. We'll be in touch."}
     catch(x){$('bMsg').textContent=why(x,{phone:"That mobile number doesn't look right.",email:"That email address doesn't look right.",name:'Please check your name.'})}})};
 addEventListener('hashchange',readTarget);readTarget();home();
 }

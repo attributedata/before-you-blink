@@ -8,6 +8,6 @@ Play: https://attributedata.github.io/before-you-blink/
 - Add `#beat-3200` to the link to set a time to beat.
 - Each game is one entry in `G` in `index.html`: an instruction, a colour, a drawing, and what happens on each frame and tap.
 - No analytics and no third-party scripts. The only outside connection is to Supabase, for the tally board and the two forms.
-- `db/001_blink.sql` holds the tables and functions. `supabase/functions/blink-enquiry` emails the team about enquiries. Recipients are kept in the database, not here.
+- `db/` holds the tables and functions. `supabase/functions/blink-enquiry` emails the team about each enquiry and thanks the person. Recipients are kept in the database, not here.
 - The board adds up each total itself from the ten rounds, so a bare made-up total is refused. Someone determined could still fake ten believable rounds; hide those with `update private.blink_scores set hidden = true where name = 'Exact Name';`.
 - Fonts: Bowlby One and Figtree, SIL Open Font License (see `FONT-LICENSES.txt`).
